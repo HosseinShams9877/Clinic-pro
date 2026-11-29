@@ -8,8 +8,10 @@ import { useSecretaryMutation, useSecretaryPanel } from "../queries/panel";
 import type { SecretaryAction } from "../types";
 import { VoiceQueue } from "./VoiceQueue";
 
+const sections = [...secretaryLinks.map((link) => link[2]), "#office/voices/archive"];
+
 export function SecretaryWorkspace() {
-  const section = usePanelSection("#office", secretaryLinks.map((link) => link[2]));
+  const section = usePanelSection("#office", sections);
   const { data, error } = useSecretaryPanel();
   const mutation = useSecretaryMutation();
   const submit = (payload: SecretaryAction, file?: File) => mutation.mutateAsync({ payload, file });

@@ -1,4 +1,4 @@
-import { shiftDays, shiftPersianMonths } from "@/core/i18n/civil-date";
+import { dateNumeric, shiftDays, shiftPersianMonths } from "@/core/i18n/civil-date";
 import { parseAmount } from "@/core/i18n/numbers";
 import type { AccountingActionFor } from "../types";
 import type { ShareRecord, SurgeryRecord } from "@/modules/panels/types/records";
@@ -10,6 +10,20 @@ export const balance = (share: ShareRecord) => share.total - share.paid;
 export const scheduled = (share: ShareRecord) => share.payments.reduce((sum, row) => sum + (row.status === "planned" ? row.amount : 0), 0);
 export const paymentsFromDrafts = (drafts: PaymentDraft[]) => drafts.map((row) => ({ ...row, amount: parseAmount(row.amount) }));
 export const totalPayments = (rows: PaymentRow[]) => rows.reduce((sum, row) => sum + row.amount, 0);
+
+export function surgeryPeriod(share: ShareRecord) {
+  const first = share.cases[0]?.date;
+  const last = share.cases.at(-1)?.date;
+  if (!first) return "تاریخ عمل ثبت نشده";
+  return first === last ? dateNumeric(first) : dateNumeric(first) + " تا " + dateNumeric(last);
+}
+
+export function paidHistory(shares: readonly ShareRecord[], { from, to }: { from: string; to: string }) {
+  return shares.flatMap((share) => share.payments
+    .filter(({ status, date }) => status === "paid" && (!from || date >= from) && (!to || date <= to))
+    .map((payment) => ({ payment, share })))
+    .sort((a, b) => b.payment.date.localeCompare(a.payment.date));
+}
 
 export function pendingSurgeries(rows: SurgeryRecord[], shares: ShareRecord[]) {
   const posted = new Set(shares.flatMap((entry) => entry.cases.map((row) => row.id)));

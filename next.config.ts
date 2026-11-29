@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
       "form-action 'self'",
       "frame-ancestors 'self'",
     ].join("; ");
+    // Webpack's development bundles use eval-source-map before panels can hydrate.
+    const panelSecurityPolicy = process.env.NODE_ENV === "development" ? contentSecurityPolicy
+      : contentSecurityPolicy.replace("script-src 'self' 'unsafe-inline' 'unsafe-eval'", "script-src 'self' 'unsafe-inline'");
     return [
       {
         source: "/(.*)",
@@ -63,8 +66,7 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "private, no-store" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Content-Security-Policy", value: contentSecurityPolicy
-            .replace("script-src 'self' 'unsafe-inline' 'unsafe-eval'", "script-src 'self' 'unsafe-inline'")
+          { key: "Content-Security-Policy", value: panelSecurityPolicy
             .replace("img-src 'self' data:", "img-src 'self' data: blob:")
             .replace("object-src 'none'", "media-src 'self' blob:; object-src 'none'") },
         ],

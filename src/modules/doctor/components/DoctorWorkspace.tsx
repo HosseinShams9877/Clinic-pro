@@ -15,11 +15,12 @@ import { VoiceRecorder } from "./VoiceRecorder";
 import { DoctorFinance } from "./DoctorFinance";
 
 const sections = doctorLinks.map((link) => link[2]);
+const financeSections = ["#doctor/finance/pending", "#doctor/finance/balance", "#doctor/finance/settled"];
 
 export function DoctorWorkspace() {
   const { data, error } = useDoctorPanel();
   const mutation = useDoctorMutation();
-  const section = usePanelSection("#doctor", sections);
+  const section = usePanelSection("#doctor", [...sections, ...financeSections]);
   const active = sections.slice(1).find((item) => section === item || section.startsWith(item + "/")) ?? "#doctor";
   const [quick, setQuick] = useState(false);
   const [recording, setRecording] = useState(false);

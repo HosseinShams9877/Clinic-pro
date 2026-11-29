@@ -5,14 +5,28 @@ import { useId, useState, useSyncExternalStore } from "react";
 import { PanelIcon, type PanelIconName } from "./PanelIcon";
 
 export type PanelLink = readonly [PanelIconName, string, string];
+
 function subscribe(callback: () => void) {
+  // pushState and replaceState change the current entry without firing hashchange.
+  const navigation = (window as Window & { navigation?: EventTarget }).navigation;
   window.addEventListener("hashchange", callback);
-  return () => window.removeEventListener("hashchange", callback);
+  window.addEventListener("popstate", callback);
+  navigation?.addEventListener("currententrychange", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+    window.removeEventListener("popstate", callback);
+    navigation?.removeEventListener("currententrychange", callback);
+  };
 }
 
-export function usePanelSection(home: string, sections: readonly string[]) {
-  const section = useSyncExternalStore(subscribe, () => window.location.hash || home, () => home);
-  return sections.some((candidate) => section === candidate || section.startsWith(candidate + "/")) ? section : home;
+function currentFragment() {
+  return window.location.hash;
+}
+
+export function usePanelSection(home: string, sections: readonly string[], detailSections: readonly string[] = []) {
+  const fragment = useSyncExternalStore(subscribe, currentFragment, () => home);
+  return sections.includes(fragment) || detailSections.some((section) => fragment.startsWith(section + "/"))
+    ? fragment : home;
 }
 
 export function PanelSignOut() {

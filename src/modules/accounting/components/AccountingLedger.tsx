@@ -7,13 +7,14 @@ import { faNumber, money, normalizedSearch } from "@/core/i18n/numbers";
 import { PanelTable } from "@/components/panel/PanelTable";
 import { PanelDialog } from "@/components/panel/PanelDialog";
 import { PanelFacts } from "@/components/panel/PanelFacts";
-import { DateFilters, inRange, PanelTabs, useDateRange } from "@/components/panel/PanelFilters";
+import { PanelTabs } from "@/components/panel/PanelFilters";
 import { usePanelForm, type SubmitAction } from "@/components/panel/use-panel-form";
 import type { AccountingActionFor } from "../types";
 import type { ShareRecord } from "@/modules/panels/types/records";
-import { balance, existingPayments, newPayment, paymentsFromDrafts, scheduled } from "../lib/ledger";
+import { balance, existingPayments, newPayment, paymentsFromDrafts, scheduled, surgeryPeriod } from "../lib/ledger";
 import { paymentsAction } from "../schemas/actions";
 import { PaymentFields } from "./PaymentSchedule";
+import { PaymentHistoryDialog } from "./PaymentHistoryDialog";
 
 export function AccountingLedger({ shares, search, history, submit }: {
   shares: ShareRecord[]; search: string; history: boolean; submit: SubmitAction<AccountingActionFor<"payments">>;
@@ -27,9 +28,15 @@ export function AccountingLedger({ shares, search, history, submit }: {
   const detail = shares.find((share) => share.id === detailId);
   const filtered = shares.filter((share) => share.doctor === doctor);
   return <div className="accounting-work">
-    {history && <PanelTabs tabs={[["settled", "حساب‌های تسویه‌شده"], ["open", "حساب‌های دارای مانده"]]}
-      value={active} setValue={setActive} className="office-voice-tabs" label="وضعیت حساب" />}
-    {!history && doctor ? <>
+    {history ? <>
+      <PanelTabs tabs={[["settled", "پرداخت‌های تکمیل‌شده"], ["open", "حساب‌های دارای مانده"]]}
+        value={active} setValue={setActive} className="office-voice-tabs accounting-history-tabs" label="وضعیت حساب" />
+      {visible.length ? <PanelTable headings={["پزشک", "تاریخ یا بازه عمل", "تعداد عمل", "جمع سهم", "پرداخت‌شده", "مانده", "عملیات"]}
+        rows={visible.map((share) => [
+          share.doctor, surgeryPeriod(share), faNumber(share.cases.length), money(share.total), money(share.paid), money(balance(share)),
+          <button key="history" type="button" onClick={() => setDoctor(share.doctor)}>گردش حساب</button>,
+        ])} /> : <p className="office-empty">حسابی مطابق فیلترها پیدا نشد.</p>}
+    </> : doctor ? <>
       <header className="accounting-ledger-title"><h2>گردش حساب {doctor}</h2>
         <button type="button" onClick={() => setDoctor("")}>بازگشت به فهرست</button></header>
       {filtered.map((share) => <LedgerCard key={share.id} share={share} onOpen={() => setDetailId(share.id)} />)}
@@ -40,9 +47,9 @@ export function AccountingLedger({ shares, search, history, submit }: {
         return [name, money(totals.total), money(totals.paid), money(totals.total - totals.paid),
           <span key="status" className={"office-status " + (totals.paid ? "confirmed" : "waiting")}>
             {totals.paid === totals.total ? "تسویه‌شده" : totals.paid ? "بخشی پرداخت‌شده" : "پرداخت‌نشده"}</span>,
-          <button key="open" type="button" onClick={() => setDoctor(name)}>{history ? "مشاهده سوابق" : "گردش حساب"}</button>];
+          <button key="open" type="button" onClick={() => setDoctor(name)}>گردش حساب</button>];
       })} /> : <p className="office-empty">حسابی مطابق فیلترها پیدا نشد.</p>}
-    {history && doctor && <HistoryDialog key={doctor} doctor={doctor} shares={filtered} initial={active}
+    {history && doctor && <PaymentHistoryDialog key={doctor} doctor={doctor} shares={filtered} initial={active}
       close={() => setDoctor("")} />}
     {!history && detail && <PaymentDialog key={detail.id} share={detail} submit={submit} close={() => setDetailId(undefined)} />}
   </div>;
@@ -110,34 +117,5 @@ function PaymentDialog({ share, submit, close }: {
       <p>تخصیص به سهم {dateNumeric(share.date)} · {faNumber(share.cases.length)} عمل</p>
       <footer><button type="button" onClick={close}>انصراف</button><button className="solid" disabled={form.pending}>تأیید پرداخت</button></footer>
     </form>}
-  </PanelDialog>;
-}
-
-function HistoryDialog({ doctor, shares, initial, close }: {
-  doctor: string; shares: ShareRecord[]; initial: "settled" | "open"; close: () => void;
-}) {
-  const [tab, setTab] = useState<"paid" | "open">(initial === "settled" ? "paid" : "open");
-  const operation = useDateRange();
-  const payment = useDateRange();
-  const rows = shares.filter((share) => (tab === "paid" ? share.paid > 0 : balance(share) > 0) &&
-    share.cases.some((row) => inRange(row.date, operation.range)));
-  return <PanelDialog title={"سوابق پرداخت · " + doctor} className="accounting-payment-dialog" onClose={close}>
-    <PanelTabs tabs={[["paid", "سوابق پرداخت"], ["open", "حساب‌های دارای مانده"]]} value={tab} setValue={setTab}
-      className="office-voice-tabs" label="نوع سابقه" />
-    <div className="finance-filters">
-      <DateFilters range={operation.range} setRange={operation.setRange} fromLabel="از تاریخ جراحی" toLabel="تا تاریخ جراحی" />
-      {tab === "paid" && <DateFilters range={payment.range} setRange={payment.setRange} fromLabel="از تاریخ پرداخت" toLabel="تا تاریخ پرداخت" />}
-    </div>
-    {operation.invalid || payment.invalid ? <p className="doctor-error" role="alert">بازه تاریخ معتبر نیست.</p> :
-      rows.length ? rows.map((share) => {
-        const paidRows = share.payments.filter((row) => row.status === "paid" && inRange(row.date, payment.range));
-        if (tab === "paid" && !paidRows.length) return null;
-        return <details key={share.id} className="accounting-ledger-card">
-          <summary>{dateNumeric(share.date)} · {money(tab === "paid" ? share.paid : balance(share))} · جزئیات</summary>
-          <ShareFacts share={share} /><SurgeryTable share={share} />
-          <PanelTable headings={["روش پرداخت", "مبلغ", "تاریخ پرداخت", "شماره پیگیری"]}
-            rows={paidRows.map((row) => [row.method, money(row.amount), dateNumeric(row.date), row.reference || "—"])} />
-        </details>;
-      }) : <p className="office-empty">رکوردی مطابق فیلترها پیدا نشد.</p>}
   </PanelDialog>;
 }

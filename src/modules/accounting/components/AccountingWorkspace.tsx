@@ -1,6 +1,5 @@
 "use client";
 
-// Ledger navigation and doctor filtering are local view state.
 import { useState } from "react";
 import { PanelSignOut, usePanelSection } from "@/components/panel/PanelNav";
 import { accountingSections } from "../content/navigation";
@@ -16,19 +15,31 @@ export function AccountingWorkspace() {
   const section = usePanelSection("#accounting", routes);
   const active = section === "#accounting/payables" ? "payables" : section === "#accounting/history" ? "history"
     : section === "#accounting/loans" ? "loans" : "review";
+
   const { data, error } = useAccountingPanel();
   const mutation = useAccountingMutation();
   const submit = (payload: AccountingAction, file?: File) => mutation.mutateAsync({ payload, file });
   const [search, setSearch] = useState("");
-  const link = (tab: keyof typeof accountingSections) =>
-    <a href={"#accounting/" + tab} aria-current={active === tab ? "page" : undefined}>{accountingSections[tab]}</a>;
+
+  const link = (tab: keyof typeof accountingSections) => (
+    <a href={"#accounting/" + tab} aria-current={active === tab ? "page" : undefined}>{accountingSections[tab]}</a>
+  );
+
   return <div className="office-layout">
     <aside className="reception-sidebar">
-      <a className="reception-brand" href="#accounting"><span><strong>کلینیک خیرخواه</strong><small>پنل حسابداری</small></span></a>
+      <a className="reception-brand" href="#accounting">
+        <span><strong>کلینیک خیرخواه</strong><small>پنل حسابداری</small></span>
+      </a>
       <div className="reception-nav accounting-nav" role="navigation" aria-label="منوی حسابداری">
-        <span aria-disabled="true">داشبورد</span>{link("review")}
-        <div className="accounting-subnav"><strong>حسابداری</strong>{link("payables")}{link("history")}</div>
-        {link("loans")}<PanelSignOut />
+        <span aria-disabled="true">داشبورد</span>
+        {link("review")}
+        <div className="accounting-subnav">
+          <strong>حسابداری</strong>
+          {link("payables")}
+          {link("history")}
+        </div>
+        {link("loans")}
+        <PanelSignOut />
       </div>
     </aside>
     <div className="office-main min-w-0">

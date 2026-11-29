@@ -18,13 +18,14 @@ import { PatientRewards } from "./PatientRewards";
 import { PatientSurvey } from "./PatientSurvey";
 
 const sections = [...patientLinks.map((item) => item[2]), "#patient-reward-offers"] as const;
+const detailSections = ["#patient-messages", "#patient-tests"];
 const messageLink = (row: PanelMessage) => <a className="patient-message-link" href={"#patient-messages/" + row.id}>مشاهده پیام</a>;
 
 export function PatientWorkspace() {
   const { data, error } = usePatientPanel();
   const change = usePatientMutation();
   const { mutate } = change;
-  const section = usePanelSection("#patient", sections);
+  const section = usePanelSection("#patient", sections, detailSections);
   const active = section === "#patient-reward-offers" ? "#patient-rewards" :
     patientLinks.map((item) => item[2]).find((item) => section === item || section.startsWith(item + "/")) ?? "#patient";
   const [surveyOpen, setSurveyOpen] = useState(false);

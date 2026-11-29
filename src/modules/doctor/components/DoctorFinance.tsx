@@ -11,7 +11,7 @@ import { DateFilters, emptyRange, inRange, PanelTabs, useDateRange } from "@/com
 import type { ShareRecord } from "@/modules/panels/types/records";
 import type { DoctorPanelData } from "../types";
 import { shareLabels } from "../constants/status";
-import { sharePeriod } from "../lib/finance";
+import { lastPaidDate, sharePeriod } from "../lib/finance";
 
 type Tab = "pending" | "balance" | "settled";
 
@@ -20,6 +20,7 @@ export function DoctorFinance({ data, section, dashboard = false }: {
 }) {
   const initial: Tab = section.endsWith("/settled") ? "settled" : section.endsWith("/balance") ? "balance" : "pending";
   const [tab, setTab] = useState<Tab>(initial);
+  const [openTab, setOpenTab] = useState<"pending" | "balance">(initial === "balance" ? "balance" : "pending");
   const [type, setType] = useState("");
   const [operation, setOperation] = useState(emptyRange);
   const payment = useDateRange();
@@ -29,11 +30,13 @@ export function DoctorFinance({ data, section, dashboard = false }: {
   const settled = data.shares.filter((row) => row.total === row.paid);
   const types = [...new Set([...pending.map((row) => row.type), ...data.shares.flatMap((share) => share.cases.map((row) => row.type))].filter(Boolean))];
   const pendingRows = pending.filter((row) => (!type || row.type === type) && inRange(row.completed!, operation));
-  const shareRows = (tab === "balance" ? balance : settled).filter((row) => row.cases.some((item) =>
-    (!type || item.type === type) && inRange(item.date, operation)) &&
-    (tab !== "settled" || (!payment.range.from && !payment.range.to) || row.payments.some((item) =>
-      item.status === "paid" && inRange(item.date, payment.range))));
-  const invalid = payment.invalid || Boolean(operation.from && operation.to && operation.from > operation.to);
+  const shareRows = (tab === "balance" ? balance : settled).filter((row) => {
+    if (!row.cases.some((item) => (!type || item.type === type) && inRange(item.date, operation))) return false;
+    if (tab !== "settled" || (!payment.range.from && !payment.range.to)) return true;
+    const last = lastPaidDate(row.payments);
+    return Boolean(last) && inRange(last, payment.range);
+  });
+  const invalid = (tab === "settled" && payment.invalid) || Boolean(operation.from && operation.to && operation.from > operation.to);
   const count = tab === "pending" ? pendingRows.length : shareRows.length;
   return <section className={dashboard ? "doctor-shares" : "doctor-finance"}>
     {dashboard ? <header>
@@ -46,11 +49,12 @@ export function DoctorFinance({ data, section, dashboard = false }: {
     </header> : <>
       <PanelTabs tabs={[["outstanding", <>در انتظار پرداخت<span>{faNumber(pending.length + balance.length)}</span></>],
         ["settled", <>تسویه‌شده‌ها<span>{faNumber(settled.length)}</span></>]]}
-        value={tab === "settled" ? "settled" : "outstanding"} setValue={(value) => setTab(value === "settled" ? "settled" : "pending")}
+        value={tab === "settled" ? "settled" : "outstanding"} setValue={(value) => setTab(value === "settled" ? "settled" : openTab)}
         className="finance-tabs primary" label="وضعیت حساب" solid={false} />
-      {tab !== "settled" && <PanelTabs<Tab> tabs={[["pending", <>در انتظار محاسبه<span>{faNumber(pending.length)}</span></>],
+      {tab !== "settled" && <PanelTabs tabs={[["pending", <>در انتظار محاسبه<span>{faNumber(pending.length)}</span></>],
         ["balance", <>دارای مانده<span>{faNumber(balance.length)}</span></>]]}
-        value={tab} setValue={setTab} className="finance-tabs secondary" label="حساب‌های باز" solid={false} />}
+        value={tab} setValue={(value) => { setTab(value); setOpenTab(value); }}
+        className="finance-tabs secondary" label="حساب‌های باز" solid={false} />}
       <form className="finance-filters" onSubmit={(event) => event.preventDefault()} onReset={() => {
         setType(""); setOperation(emptyRange); payment.setRange(emptyRange);
       }}>
@@ -59,12 +63,13 @@ export function DoctorFinance({ data, section, dashboard = false }: {
         </select></label>
         <DateFilters range={operation} setRange={setOperation} fromLabel="از تاریخ عمل" toLabel="تا تاریخ عمل" />
         {tab === "settled" && <DateFilters range={payment.range} setRange={payment.setRange}
-          fromLabel="از تاریخ پرداخت" toLabel="تا تاریخ پرداخت" />}
+          fromLabel="از تاریخ آخرین پرداخت" toLabel="تا تاریخ آخرین پرداخت" />}
         <button type="reset">پاک‌کردن فیلترها</button>
       </form>
       <p className="finance-count">{faNumber(count)} مورد</p>
     </>}
     {invalid ? <p className="finance-empty" role="alert">تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد.</p>
+      : !count && !dashboard ? <p className="finance-empty">موردی با این فیلترها پیدا نشد.</p>
       : tab === "pending" ? <PanelTable label="سهم جراحی‌ها" className={dashboard ? "" : "finance-table"}
         headings={dashboard ? ["بیمار", "عمل جراحی", "تاریخ واقعی", "وضعیت", "مبلغ سهم (تومان)"] : ["شناسه جراحی", "بیمار", "نوع عمل", "تاریخ واقعی", "وضعیت"]}
         rows={pendingRows.map((row) => [
