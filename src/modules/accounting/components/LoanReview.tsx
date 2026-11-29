@@ -61,13 +61,13 @@ export function LoanReview({ rows, submit }: { rows: LoanRecord[]; submit: Submi
         ...(result ? [["نام بیمار", result.patient], ["شناسه درخواست", faText(result.id)], ["وضعیت درخواست", labelFor(result.status)]] as const : [])]} />
       {result && <button type="button" onClick={() => { setLookup(undefined); setSelectedId(result.id); }}>مشاهده درخواست</button>}
     </PanelDialog>}
-    {selected && <LoanDetails key={selected.id + selected.status} row={selected} submit={submit}
-      onChange={setTab} onClose={() => setSelectedId("")} />}
+    {selected && <LoanDetails key={selected.id} row={selected} submit={submit}
+      onSaved={(status) => { setSelectedId(""); setTab(status); }} onClose={() => setSelectedId("")} />}
   </div>;
 }
 
-function LoanDetails({ row, submit, onChange, onClose }: {
-  row: LoanRecord; submit: SubmitAction<AccountingActionFor<"loanDecide">>; onChange: (status: Tab) => void; onClose: () => void;
+function LoanDetails({ row, submit, onSaved, onClose }: {
+  row: LoanRecord; submit: SubmitAction<AccountingActionFor<"loanDecide">>; onSaved: (status: Tab) => void; onClose: () => void;
 }) {
   const form = usePanelForm(submit);
   return <PanelDialog title={row.status === "deposited" ? "جزئیات واریز" : "جزئیات درخواست"} onClose={onClose}>
@@ -91,7 +91,7 @@ function LoanDetails({ row, submit, onChange, onClose }: {
       if (!parsed.success || (status === "deposited" && amount !== row.approved)) {
         form.setError("مبلغ و تاریخ و مرجع پرداخت را بررسی کنید."); return;
       }
-      if (await form.run(parsed.data)) onChange(parsed.data.status);
+      if (await form.run(parsed.data)) onSaved(parsed.data.status);
     }}>
       <label>{row.status === "review" ? "مبلغ مصوب (تومان)" : "مبلغ واریز (تومان)"}
         <PanelMoneyInput name="amount" initial={row.status === "review" ? row.amount : row.approved} /></label>

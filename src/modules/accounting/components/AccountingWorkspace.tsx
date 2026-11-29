@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { PanelSignOut, usePanelSection } from "@/components/panel/PanelNav";
+import { PanelContent } from "@/components/panel/PanelContent";
+import { PanelSidebar } from "@/components/panel/PanelSidebar";
 import { accountingSections } from "../content/navigation";
 import { useAccountingMutation, useAccountingPanel } from "../queries/panel";
 import type { AccountingAction } from "../types";
@@ -26,23 +28,22 @@ export function AccountingWorkspace() {
   );
 
   return <div className="office-layout">
-    <aside className="reception-sidebar">
+    <PanelSidebar label="منوی حسابداری" navClassName="accounting-nav" brand={
       <a className="reception-brand" href="#accounting">
         <span><strong>کلینیک خیرخواه</strong><small>پنل حسابداری</small></span>
       </a>
-      <div className="reception-nav accounting-nav" role="navigation" aria-label="منوی حسابداری">
-        <span aria-disabled="true">داشبورد</span>
-        {link("review")}
-        <div className="accounting-subnav">
-          <strong>حسابداری</strong>
-          {link("payables")}
-          {link("history")}
-        </div>
-        {link("loans")}
-        <PanelSignOut />
+    }>
+      <span aria-disabled="true">داشبورد</span>
+      {link("review")}
+      <div className="accounting-subnav">
+        <strong>حسابداری</strong>
+        {link("payables")}
+        {link("history")}
       </div>
-    </aside>
-    <div className="office-main min-w-0">
+      {link("loans")}
+      <PanelSignOut />
+    </PanelSidebar>
+    <PanelContent className="office-main" section={active}>
       <header className="office-title"><h1 tabIndex={-1}>{accountingSections[active]}</h1></header>
       <section className="office-board">
         {error && <p className="doctor-error" role="alert">{error.message}</p>}
@@ -53,6 +54,6 @@ export function AccountingWorkspace() {
           : active === "loans" ? <LoanReview rows={data.loans} submit={submit} />
           : <AccountingLedger key={active} shares={data.shares} search={search} history={active === "history"} submit={submit} />}
       </section>
-    </div>
+    </PanelContent>
   </div>;
 }

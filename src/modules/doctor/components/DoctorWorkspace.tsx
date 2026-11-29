@@ -3,6 +3,7 @@
 // The workspace switches fragment views and owns the quick-action dialogs.
 import { useState } from "react";
 import { PanelNav, usePanelSection } from "@/components/panel/PanelNav";
+import { PanelContent } from "@/components/panel/PanelContent";
 import { PanelIcon } from "@/components/panel/PanelIcon";
 import { SurgeryCalendar } from "@/components/panel/SurgeryCalendar";
 import { tehranDay } from "@/core/i18n/civil-date";
@@ -33,7 +34,7 @@ export function DoctorWorkspace() {
   return (
     <div className="office-layout">
       <PanelNav role="پزشک" links={doctorLinks} active={active} />
-      <div className="doctor-content min-w-0">
+      <PanelContent className="doctor-content" section={section}>
         <header className="doctor-top">
           <h1 tabIndex={-1}><span><PanelIcon name={heading[1]} stroke={1.8} /></span>{heading[0]}</h1>
           {(active === "#doctor" || active === "#doctor/voices") && <div>
@@ -54,7 +55,7 @@ export function DoctorWorkspace() {
           setNotice("ویس ثبت شد.");
         }} />}
         {notice && <p role="status" className="doctor-toast">{notice}</p>}
-      </div>
+      </PanelContent>
     </div>
   );
 }

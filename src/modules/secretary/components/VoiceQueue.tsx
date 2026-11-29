@@ -81,6 +81,7 @@ function VoiceCard({ voice, rows, archive, showTabs, initiallyOpen, submit, play
   }, [playing, voice.id]);
   async function changeArchive() {
     if (await form.run({ action: "archiveVoice", id: voice.id, archive: !archive })) {
+      setConfirm(false);
       window.location.hash = archive ? "#office/voices" : "#office/voices/archive";
     }
   }

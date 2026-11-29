@@ -3,6 +3,7 @@
 // Fragment navigation and the interactive cards share the patient query cache.
 import { useEffect, useState, useRef } from "react";
 import { PanelNav, usePanelSection } from "@/components/panel/PanelNav";
+import { PanelContent } from "@/components/panel/PanelContent";
 import { PanelIcon } from "@/components/panel/PanelIcon";
 import { MessageBody, MessageInbox, UnreadDot } from "@/components/panel/MessageInbox";
 import { dateShort } from "@/core/i18n/civil-date";
@@ -29,6 +30,7 @@ export function PatientWorkspace() {
   const active = section === "#patient-reward-offers" ? "#patient-rewards" :
     patientLinks.map((item) => item[2]).find((item) => section === item || section.startsWith(item + "/")) ?? "#patient";
   const [surveyOpen, setSurveyOpen] = useState(false);
+  const [surveyNotice, setSurveyNotice] = useState("");
   const [loanTitle, setLoanTitle] = useState("درخواست وام من");
   const mark = useRef("");
   const message = data.messages.find((row) => section === "#patient-messages/" + row.id);
@@ -45,7 +47,7 @@ export function PatientWorkspace() {
     active === "#patient-loans" ? loanTitle : patientLinks.find((link) => link[2] === active)?.[1];
   return <>
     <PanelNav patient active={active} links={patientLinks} role="پنل بیمار" />
-    <div className="patient-main">
+    <PanelContent className="patient-main" section={active}>
       <header className="patient-welcome"><h1 tabIndex={-1}>{title}</h1></header>
       {error && <p className="doctor-error" role="alert">{error.message}</p>}
       {active === "#patient" && <>
@@ -59,6 +61,7 @@ export function PatientWorkspace() {
           <div><h2>نظر شما به بهتر شدن خدمات کمک می‌کند</h2><p>تجربه‌تان از جراحی در مرکز خیرخواه را با ما در میان بگذارید.</p></div>
           <button type="button" disabled={data.survey} onClick={() => setSurveyOpen(true)}>{data.survey ? "نظرسنجی ثبت شد" : "شرکت در نظرسنجی"}</button>
         </section>
+        {surveyNotice && <p className="patient-account-status" role="status">{surveyNotice}</p>}
         <PatientLabs labs={data.labs} dashboard />
       </>}
       {active === "#patient-appointments" && <PatientAppointments rows={data.referrals} patient={data.profile.displayName} submit={submit} />}
@@ -72,7 +75,10 @@ export function PatientWorkspace() {
       {active === "#patient-loans" && <PatientLoan data={data} submit={submit} onTitle={setLoanTitle} />}
       {active === "#patient-account" && <PatientAccount data={data} submit={submit} />}
       {active === "#patient-rewards" && <PatientRewards points={data.profile.points} rows={data.points} submit={submit} />}
-      {surveyOpen && <PatientSurvey submit={submit} close={() => setSurveyOpen(false)} />}
-    </div>
+      {surveyOpen && <PatientSurvey submit={submit} close={() => setSurveyOpen(false)} saved={() => {
+        setSurveyOpen(false);
+        setSurveyNotice("نظر شما ثبت شد.");
+      }} />}
+    </PanelContent>
   </>;
 }

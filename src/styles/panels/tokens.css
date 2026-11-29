@@ -1,5 +1,6 @@
 /* Demo palette scoped to authenticated panels. Shared exact matches use the existing site tokens. */
 .clinic-panel-body {
+  --panel-sidebar-width: 190px;
   --panel-page-ink: #142e4c;
   --panel-ink: #111e38;
   --panel-canvas: #f8fbfe;

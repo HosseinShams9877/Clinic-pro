@@ -3,6 +3,7 @@
 // The workspace coordinates the selected fragment and the personnel-request dialog.
 import { useState } from "react";
 import { PanelNav, usePanelSection } from "@/components/panel/PanelNav";
+import { PanelContent } from "@/components/panel/PanelContent";
 import { PanelDialog } from "@/components/panel/PanelDialog";
 import { MessageBody, MessageInbox, UnreadDot } from "@/components/panel/MessageInbox";
 import type { PanelMessage } from "@/modules/panels/types/records";
@@ -32,7 +33,7 @@ export function PersonnelWorkspace() {
   };
   return <div className="office-layout">
     <PanelNav role="پرسنل" links={personnelLinks} active={active} />
-    <div className="office-main min-w-0">
+    <PanelContent className="office-main" section={active}>
       <header className="office-title staff-title"><h1 tabIndex={-1}>{title}</h1>
         {(active === "#staff" || active === "#staff/requests") && <button type="button" className="solid"
           onClick={() => setRequest("مرخصی")}>＋ درخواست جدید</button>}
@@ -53,7 +54,7 @@ export function PersonnelWorkspace() {
         {active === "#staff/files" && <StaffFiles rows={data.circulars} />}
         {active === "#staff/lunch" && <StaffLunch selection={data.lunch} submit={submit} />}
       </div>
-    </div>
+    </PanelContent>
     {message && <PanelDialog title={message.title} className="staff-dialog" onClose={() => setMessage(undefined)}>
       <MessageBody message={message} back={<button type="button" onClick={() => setMessage(undefined)}>بازگشت به پیام‌ها</button>} />
       {mutation.error && <p className="doctor-error" role="alert">{mutation.error.message}</p>}
