@@ -1,0 +1,47 @@
+"use client";
+
+// Ledger navigation and doctor filtering are local view state.
+import { useState } from "react";
+import { PanelSignOut, usePanelSection } from "@/components/panel/PanelNav";
+import { accountingSections } from "../content/navigation";
+import { useAccountingMutation, useAccountingPanel } from "../queries/panel";
+import type { AccountingAction } from "../types";
+import { AccountReview } from "./AccountReview";
+import { AccountingLedger } from "./AccountingLedger";
+import { LoanReview } from "./LoanReview";
+
+const routes = ["#accounting", "#accounting/review", "#accounting/payables", "#accounting/history", "#accounting/loans"];
+
+export function AccountingWorkspace() {
+  const section = usePanelSection("#accounting", routes);
+  const active = section === "#accounting/payables" ? "payables" : section === "#accounting/history" ? "history"
+    : section === "#accounting/loans" ? "loans" : "review";
+  const { data, error } = useAccountingPanel();
+  const mutation = useAccountingMutation();
+  const submit = (payload: AccountingAction, file?: File) => mutation.mutateAsync({ payload, file });
+  const [search, setSearch] = useState("");
+  const link = (tab: keyof typeof accountingSections) =>
+    <a href={"#accounting/" + tab} aria-current={active === tab ? "page" : undefined}>{accountingSections[tab]}</a>;
+  return <div className="office-layout">
+    <aside className="reception-sidebar">
+      <a className="reception-brand" href="#accounting"><span><strong>کلینیک خیرخواه</strong><small>پنل حسابداری</small></span></a>
+      <div className="reception-nav accounting-nav" role="navigation" aria-label="منوی حسابداری">
+        <span aria-disabled="true">داشبورد</span>{link("review")}
+        <div className="accounting-subnav"><strong>حسابداری</strong>{link("payables")}{link("history")}</div>
+        {link("loans")}<PanelSignOut />
+      </div>
+    </aside>
+    <div className="office-main min-w-0">
+      <header className="office-title"><h1 tabIndex={-1}>{accountingSections[active]}</h1></header>
+      <section className="office-board">
+        {error && <p className="doctor-error" role="alert">{error.message}</p>}
+        {active !== "loans" && <label className="accounting-search">جست‌وجوی پزشک
+          <input type="search" placeholder="نام پزشک" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>}
+        {active === "review" ? <AccountReview data={data} search={search} submit={submit} />
+          : active === "loans" ? <LoanReview rows={data.loans} submit={submit} />
+          : <AccountingLedger key={active} shares={data.shares} search={search} history={active === "history"} submit={submit} />}
+      </section>
+    </div>
+  </div>;
+}

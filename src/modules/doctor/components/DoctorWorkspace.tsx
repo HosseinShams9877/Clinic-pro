@@ -1,0 +1,59 @@
+"use client";
+
+// The workspace switches fragment views and owns the quick-action dialogs.
+import { useState } from "react";
+import { PanelNav, usePanelSection } from "@/components/panel/PanelNav";
+import { PanelIcon } from "@/components/panel/PanelIcon";
+import { SurgeryCalendar } from "@/components/panel/SurgeryCalendar";
+import { tehranDay } from "@/core/i18n/civil-date";
+import type { DoctorAction } from "../types";
+import { doctorLinks } from "../content/navigation";
+import { useDoctorMutation, useDoctorPanel } from "../queries/panel";
+import { SurgeryList } from "./SurgeryList";
+import { DoctorVoices } from "./DoctorVoices";
+import { VoiceRecorder } from "./VoiceRecorder";
+import { DoctorFinance } from "./DoctorFinance";
+
+const sections = doctorLinks.map((link) => link[2]);
+
+export function DoctorWorkspace() {
+  const { data, error } = useDoctorPanel();
+  const mutation = useDoctorMutation();
+  const section = usePanelSection("#doctor", sections);
+  const active = sections.slice(1).find((item) => section === item || section.startsWith(item + "/")) ?? "#doctor";
+  const [quick, setQuick] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [notice, setNotice] = useState("");
+  const book = (payload: DoctorAction, file?: File) => mutation.mutateAsync({ payload, file });
+  const heading = active === "#doctor/finance" ? ["مالی", "wallet"] as const
+    : active === "#doctor/voices" ? ["ویس‌ها", "mic"] as const
+    : active === "#doctor/surgeries" ? ["جراحی‌های انجام‌شده", "scissors"] as const
+    : ["داشبورد پزشک", "doctor"] as const;
+  return (
+    <div className="office-layout">
+      <PanelNav role="پزشک" links={doctorLinks} active={active} />
+      <div className="doctor-content min-w-0">
+        <header className="doctor-top">
+          <h1 tabIndex={-1}><span><PanelIcon name={heading[1]} stroke={1.8} /></span>{heading[0]}</h1>
+          {(active === "#doctor" || active === "#doctor/voices") && <div>
+            <button type="button" onClick={() => setRecording(true)}><PanelIcon name="mic" stroke={1.8} /> ارسال ویس</button>
+            {active === "#doctor" && <button type="button" className="solid" onClick={() => setQuick(true)}>＋ ثبت سریع جراحی</button>}
+          </div>}
+        </header>
+        {error && <p className="doctor-error" role="alert">{error.message}</p>}
+        {active === "#doctor" && <>
+          <SurgeryCalendar rows={data.surgeries} submitBook={book} quick={quick ? { date: tehranDay(), onClose: () => setQuick(false) } : undefined} />
+          <DoctorFinance data={data} dashboard section={section} />
+        </>}
+        {active === "#doctor/surgeries" && <SurgeryList rows={data.surgeries} />}
+        {active === "#doctor/voices" && <DoctorVoices voices={data.voices} surgeries={data.surgeries} />}
+        {active === "#doctor/finance" && <DoctorFinance key={section} data={data} section={section} />}
+        {recording && <VoiceRecorder submit={book} close={() => setRecording(false)} saved={() => {
+          setRecording(false);
+          setNotice("ویس ثبت شد.");
+        }} />}
+        {notice && <p role="status" className="doctor-toast">{notice}</p>}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,95 @@
+"use client";
+
+// Finance tabs, date filters, and details respond to the selected ledger view.
+import { useState } from "react";
+import { dateShort } from "@/core/i18n/civil-date";
+import { faNumber, money } from "@/core/i18n/numbers";
+import { PanelIcon } from "@/components/panel/PanelIcon";
+import { PanelTable } from "@/components/panel/PanelTable";
+import { PanelDialog } from "@/components/panel/PanelDialog";
+import { DateFilters, emptyRange, inRange, PanelTabs, useDateRange } from "@/components/panel/PanelFilters";
+import type { ShareRecord } from "@/modules/panels/types/records";
+import type { DoctorPanelData } from "../types";
+import { shareLabels } from "../constants/status";
+import { sharePeriod } from "../lib/finance";
+
+type Tab = "pending" | "balance" | "settled";
+
+export function DoctorFinance({ data, section, dashboard = false }: {
+  data: DoctorPanelData; section: string; dashboard?: boolean;
+}) {
+  const initial: Tab = section.endsWith("/settled") ? "settled" : section.endsWith("/balance") ? "balance" : "pending";
+  const [tab, setTab] = useState<Tab>(initial);
+  const [type, setType] = useState("");
+  const [operation, setOperation] = useState(emptyRange);
+  const payment = useDateRange();
+  const [selected, setSelected] = useState<ShareRecord>();
+  const pending = data.surgeries.filter((row) => row.completed && row.share === "pending");
+  const balance = data.shares.filter((row) => row.total > row.paid);
+  const settled = data.shares.filter((row) => row.total === row.paid);
+  const types = [...new Set([...pending.map((row) => row.type), ...data.shares.flatMap((share) => share.cases.map((row) => row.type))].filter(Boolean))];
+  const pendingRows = pending.filter((row) => (!type || row.type === type) && inRange(row.completed!, operation));
+  const shareRows = (tab === "balance" ? balance : settled).filter((row) => row.cases.some((item) =>
+    (!type || item.type === type) && inRange(item.date, operation)) &&
+    (tab !== "settled" || (!payment.range.from && !payment.range.to) || row.payments.some((item) =>
+      item.status === "paid" && inRange(item.date, payment.range))));
+  const invalid = payment.invalid || Boolean(operation.from && operation.to && operation.from > operation.to);
+  const count = tab === "pending" ? pendingRows.length : shareRows.length;
+  return <section className={dashboard ? "doctor-shares" : "doctor-finance"}>
+    {dashboard ? <header>
+      <h2><PanelIcon name="coins" stroke={1.8} /> سهم جراحی‌های باز</h2>
+      <div className="doctor-tabs" role="group" aria-label="وضعیت سهم">
+        <button type="button" aria-pressed={tab === "pending"} className={tab === "pending" ? "active" : undefined} onClick={() => setTab("pending")}>در انتظار محاسبه</button>
+        <button type="button" aria-pressed={tab === "balance"} className={tab === "balance" ? "active" : undefined} onClick={() => setTab("balance")}>محاسبه‌شده، دارای مانده</button>
+      </div>
+      <a className="finance-dashboard-link" href={"#doctor/finance/" + tab}>مشاهده بخش مالی</a>
+    </header> : <>
+      <PanelTabs tabs={[["outstanding", <>در انتظار پرداخت<span>{faNumber(pending.length + balance.length)}</span></>],
+        ["settled", <>تسویه‌شده‌ها<span>{faNumber(settled.length)}</span></>]]}
+        value={tab === "settled" ? "settled" : "outstanding"} setValue={(value) => setTab(value === "settled" ? "settled" : "pending")}
+        className="finance-tabs primary" label="وضعیت حساب" solid={false} />
+      {tab !== "settled" && <PanelTabs<Tab> tabs={[["pending", <>در انتظار محاسبه<span>{faNumber(pending.length)}</span></>],
+        ["balance", <>دارای مانده<span>{faNumber(balance.length)}</span></>]]}
+        value={tab} setValue={setTab} className="finance-tabs secondary" label="حساب‌های باز" solid={false} />}
+      <form className="finance-filters" onSubmit={(event) => event.preventDefault()} onReset={() => {
+        setType(""); setOperation(emptyRange); payment.setRange(emptyRange);
+      }}>
+        <label>نوع عمل<select value={type} onChange={(event) => setType(event.target.value)}>
+          <option value="">همه عمل‌ها</option>{types.map((entry) => <option key={entry}>{entry}</option>)}
+        </select></label>
+        <DateFilters range={operation} setRange={setOperation} fromLabel="از تاریخ عمل" toLabel="تا تاریخ عمل" />
+        {tab === "settled" && <DateFilters range={payment.range} setRange={payment.setRange}
+          fromLabel="از تاریخ پرداخت" toLabel="تا تاریخ پرداخت" />}
+        <button type="reset">پاک‌کردن فیلترها</button>
+      </form>
+      <p className="finance-count">{faNumber(count)} مورد</p>
+    </>}
+    {invalid ? <p className="finance-empty" role="alert">تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد.</p>
+      : tab === "pending" ? <PanelTable label="سهم جراحی‌ها" className={dashboard ? "" : "finance-table"}
+        headings={dashboard ? ["بیمار", "عمل جراحی", "تاریخ واقعی", "وضعیت", "مبلغ سهم (تومان)"] : ["شناسه جراحی", "بیمار", "نوع عمل", "تاریخ واقعی", "وضعیت"]}
+        rows={pendingRows.map((row) => [
+          ...(dashboard ? [] : [row.id]), <strong key="name">{row.name}</strong>, row.type, dateShort(row.completed),
+          <span key="status" className={dashboard ? "doctor-chip neutral" : "finance-chip pending"}>{shareLabels.pending}</span>,
+          ...(dashboard ? ["—"] : []),
+        ])} /> : shareRows.length ? <PanelTable className={dashboard ? "" : "finance-table"}
+        headings={["شرح", "تاریخ / بازه", "عمل‌های مشمول", "سهم (تومان)", "پرداخت‌شده", "مانده"]}
+        rows={shareRows.map((share) => {
+          const period = sharePeriod(share);
+          return [<button key="details" type="button" className="doctor-chip" onClick={() => setSelected(share)}>{period.label}</button>,
+            period.dates, faNumber(share.cases.length) + " عمل", faNumber(share.total), faNumber(share.paid), faNumber(share.total - share.paid)];
+        })} /> : <p className="finance-empty">رکوردی مطابق فیلترها پیدا نشد.</p>}
+    {selected && <PanelDialog title="جزئیات ثبت سهم" plain onClose={() => setSelected(undefined)}>
+      <div className="finance-detail">
+        <p className="finance-detail-period">{sharePeriod(selected).label} · {sharePeriod(selected).dates} · {faNumber(selected.cases.length)} عمل</p>
+        <div className="finance-metrics">{([["سهم پزشک", selected.total], ["پرداخت‌شده", selected.paid], ["مانده", selected.total - selected.paid]] as const)
+          .map(([label, amount]) => <div key={label}><span>{label}</span><strong>{money(amount)}</strong></div>)}</div>
+        <div className="finance-detail-tables">
+          <section><h3>عمل‌های مشمول</h3><PanelTable headings={["شناسه", "بیمار", "نوع عمل", "تاریخ واقعی"]}
+            rows={selected.cases.map((row) => [row.id, row.patient, row.type, dateShort(row.date)])} /></section>
+          <section><h3>پرداخت‌های مرتبط</h3><PanelTable headings={["روش پرداخت", "مبلغ", "تاریخ", "شماره پیگیری"]}
+            rows={selected.payments.filter((row) => row.status === "paid").map((row) => [row.method, money(row.amount), dateShort(row.date), row.reference || "—"])} /></section>
+        </div>
+      </div>
+    </PanelDialog>}
+  </section>;
+}

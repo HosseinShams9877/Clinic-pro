@@ -17,3 +17,7 @@ coverage
 
 prisma/*.db
 prisma/*.db-journal
+prisma/*.db-shm
+prisma/*.db-wal
+prisma/schema.generated.prisma
+prisma/sqlite/schema.generated.prisma

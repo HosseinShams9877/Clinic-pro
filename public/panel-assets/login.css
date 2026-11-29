@@ -1,0 +1,28 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --login-canvas: #f1f7fd;
+  --login-ink: #142e4c;
+  --login-surface: #fcfdff;
+  --login-card-border: #c7ddf5;
+  --login-control-border: #bfd2eb;
+  --login-action: #2859a6;
+  --login-action-ink: #fff;
+  --login-error: #9f2424;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--login-canvas); color: var(--login-ink); font: 16px Vazirmatn, Tahoma, sans-serif; }
+.panel-login { width: min(420px, calc(100% - 32px)); margin: clamp(48px, 13vh, 112px) auto; }
+.panel-login h1 { font-size: clamp(24px, 5vw, 34px); margin: 0 0 24px; }
+.panel-login .office-board { padding: 24px; background: var(--login-surface); border: 1px solid var(--login-card-border); border-radius: 16px; }
+.panel-login form { display: grid; justify-items: start; gap: 9px; }
+.panel-login label { display: grid; gap: 4px; width: 100%; }
+.panel-login input { padding: 7px 9px; min-width: 0; border: 1px solid var(--login-control-border); border-radius: 8px; font: inherit; color: inherit; }
+.panel-login .doctor-error { color: var(--login-error); margin: 0; }
+.panel-login .solid { border: 1px solid var(--login-action); border-radius: 10px; padding: 8px 18px; background: var(--login-action); color: var(--login-action-ink); font: inherit; }

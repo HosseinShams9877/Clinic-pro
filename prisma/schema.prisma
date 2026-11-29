@@ -46,6 +46,7 @@ model LoanRequest {
   note            String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
+  panelCase       PanelLoanCase?
 
   transactions    Transaction[]
 
@@ -66,5 +67,329 @@ model Transaction {
   loanRequest      LoanRequest @relation(fields: [loanRequestId], references: [id], onDelete: Cascade)
 
   @@index([loanRequestId])
+}
+
+model User {
+  id           String @id @default(cuid())
+  username     String @unique
+  passwordHash String
+  role         String
+  displayName  String
+  enabled      Boolean @default(true)
+  sessions     PanelSession[]
+  doctor       Doctor?
+  patient      PatientProfile?
+  personnel    PersonnelProfile?
+  surgeries    Surgery[]
+  assigned     VoiceMessage[]
+  messages     Message[]
+}
+
+model PanelSession {
+  tokenHash String @id
+  userId    String
+  expiresAt DateTime
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PanelLoginAttempt {
+  key       String @id
+  count     Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model Doctor {
+  id              String @id @default(cuid())
+  userId          String @unique
+  specialty       String
+  sharePercentage Int
+  user            User @relation(fields: [userId], references: [id])
+  surgeries       Surgery[]
+  shares          SurgeryShare[]
+  voices          VoiceMessage[]
+}
+
+model Surgery {
+  id            String @id @default(cuid())
+  patientName   String
+  patientPhone  String
+  surgeryType   String
+  proposedDate  String
+  confirmedDate String?
+  confirmedTime String?
+  completedDate String?
+  status        String
+  rejectionReason String?
+  doctorId      String
+  createdBy     String
+  voiceId       String?
+  doctor        Doctor @relation(fields: [doctorId], references: [id])
+  author        User @relation(fields: [createdBy], references: [id])
+  voice         VoiceMessage? @relation(fields: [voiceId], references: [id])
+  shareLink     SurgeryShareItem?
+  @@index([doctorId, status])
+  @@index([createdBy])
+  @@index([voiceId])
+}
+
+model SurgeryShare {
+  id         String @id @default(cuid())
+  surgeryId  String @unique
+  doctorId   String
+  amount     BigInt
+  status     String
+  paidAmount BigInt @default(0)
+  paidAt     DateTime?
+  createdAt  DateTime @default(now())
+  doctor     Doctor @relation(fields: [doctorId], references: [id])
+  items      SurgeryShareItem[]
+  payments   Payment[]
+  @@index([doctorId, status])
+}
+
+model SurgeryShareItem {
+  surgeryId String @id
+  shareId   String
+  surgery   Surgery @relation(fields: [surgeryId], references: [id])
+  share     SurgeryShare @relation(fields: [shareId], references: [id])
+  amount    BigInt?
+  @@index([shareId])
+}
+
+model Payment {
+  id             String @id @default(cuid())
+  surgeryShareId String
+  method         String
+  amount         BigInt
+  date           String
+  referenceNumber String?
+  status         String @default("paid")
+  share          SurgeryShare @relation(fields: [surgeryShareId], references: [id])
+  @@index([surgeryShareId, date])
+}
+
+model PanelFile {
+  id          String @id @default(cuid())
+  name        String
+  contentType String
+  content     Bytes
+  voice       VoiceMessage?
+  request     PatientRequest?
+  lab         LabResult?
+  payslip     Payslip?
+  document    PersonnelDocument?
+  circular    PersonnelCircular?
+}
+
+model VoiceMessage {
+  id          String @id @default(cuid())
+  doctorId    String
+  secretaryId String?
+  filePath    String @unique
+  description String?
+  status      String @default("pending")
+  createdAt   DateTime @default(now())
+  archivedAt  DateTime?
+  doctor      Doctor @relation(fields: [doctorId], references: [id])
+  secretary   User? @relation(fields: [secretaryId], references: [id])
+  file        PanelFile @relation(fields: [filePath], references: [id])
+  surgeries   Surgery[]
+  @@index([doctorId, status])
+  @@index([secretaryId])
+}
+
+model PatientProfile {
+  id          String @id @default(cuid())
+  userId      String @unique
+  nationalCode String @unique
+  mobile      String
+  fileCode    String @unique
+  points      Int @default(0)
+  user        User @relation(fields: [userId], references: [id])
+  requests    PatientRequest[]
+  loanCase    PanelLoanCase?
+  labs        LabResult[]
+  survey      Survey?
+  transactions PointTransaction[]
+  mobileChange PatientMobileChallenge?
+}
+
+model PatientRequest {
+  id              String @id @default(cuid())
+  patientId       String
+  imagePath       String @unique
+  description     String?
+  status          String @default("pending")
+  trackingCode    String @unique
+  createdAt       DateTime @default(now())
+  appointmentDate String?
+  appointmentTime String?
+  patient         PatientProfile @relation(fields: [patientId], references: [id])
+  image           PanelFile @relation(fields: [imagePath], references: [id])
+  @@index([patientId, createdAt])
+  @@index([status])
+}
+
+// The public credit-consumption ledger keeps its existing lifecycle.
+model PanelLoanCase {
+  loanRequestId  String @id
+  patientId      String @unique
+  approvedAmount BigInt?
+  depositedAt    String?
+  depositReference String?
+  loan            LoanRequest @relation(fields: [loanRequestId], references: [id], onDelete: Cascade)
+  patient         PatientProfile @relation(fields: [patientId], references: [id])
+}
+
+model PatientMobileChallenge {
+  patientId String @id
+  mobile    String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int @default(0)
+  patient   PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
+
+model LabResult {
+  id        String @id @default(cuid())
+  patientId String
+  testName  String
+  date      String
+  readyDate String?
+  status    String
+  filePath  String? @unique
+  patient   PatientProfile @relation(fields: [patientId], references: [id])
+  file      PanelFile? @relation(fields: [filePath], references: [id])
+  @@index([patientId, date])
+}
+
+model Message {
+  id        String @id @default(cuid())
+  userId    String
+  subject   String
+  sender    String
+  body      String
+  action    String?
+  actionId  String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+model Survey {
+  id          String @id @default(cuid())
+  patientId   String @unique
+  answers     Json
+  submittedAt DateTime @default(now())
+  patient     PatientProfile @relation(fields: [patientId], references: [id])
+}
+
+model PointTransaction {
+  id        String @id @default(cuid())
+  patientId String
+  amount    Int
+  reason    String
+  eventKey  String
+  rewardCode String?
+  createdAt DateTime @default(now())
+  patient   PatientProfile @relation(fields: [patientId], references: [id])
+  @@unique([patientId, eventKey])
+  @@index([patientId, createdAt])
+}
+
+model PersonnelProfile {
+  id          String @id @default(cuid())
+  userId      String @unique
+  staffCode   String @unique
+  nationalCode String
+  mobile      String
+  position    String
+  unit        String
+  employment  String
+  startDate   String
+  user        User @relation(fields: [userId], references: [id])
+  shifts      Shift[]
+  payslips    Payslip[]
+  requests    PersonnelRequest[]
+  lunches     LunchChoice[]
+  documents   PersonnelDocument[]
+}
+
+model Shift {
+  id          String @id @default(cuid())
+  personnelId String
+  date        String
+  type        String
+  startTime   String?
+  endTime     String?
+  personnel   PersonnelProfile @relation(fields: [personnelId], references: [id])
+  @@unique([personnelId, date])
+}
+
+model Payslip {
+  id          String @id @default(cuid())
+  personnelId String
+  year        Int
+  month       Int
+  baseSalary  BigInt
+  overtime    BigInt
+  shiftBonus  BigInt @default(0)
+  deductions  BigInt
+  netPay      BigInt
+  paymentDate String
+  downloadUrl String? @unique
+  personnel   PersonnelProfile @relation(fields: [personnelId], references: [id])
+  file        PanelFile? @relation(fields: [downloadUrl], references: [id])
+  @@unique([personnelId, year, month])
+}
+
+model PersonnelRequest {
+  id          String @id @default(cuid())
+  personnelId String
+  type        String
+  dataJson    Json
+  status      String @default("pending")
+  adminResponse String?
+  trackingCode String @unique
+  createdAt   DateTime @default(now())
+  personnel   PersonnelProfile @relation(fields: [personnelId], references: [id])
+  @@index([personnelId, createdAt])
+}
+
+model PersonnelDocument {
+  id          String @id @default(cuid())
+  personnelId String
+  title       String
+  date        String
+  fileId      String @unique
+  personnel   PersonnelProfile @relation(fields: [personnelId], references: [id])
+  file        PanelFile @relation(fields: [fileId], references: [id])
+  @@index([personnelId])
+}
+
+model PersonnelCircular {
+  id      String @id @default(cuid())
+  title   String
+  number  String @unique
+  unit    String
+  date    String
+  kind    String
+  body    String
+  fileId  String? @unique
+  file    PanelFile? @relation(fields: [fileId], references: [id])
+}
+
+model LunchChoice {
+  id          String @id @default(cuid())
+  personnelId String
+  date        String
+  attendance  String
+  mealId      String?
+  personnel   PersonnelProfile @relation(fields: [personnelId], references: [id])
+  @@unique([personnelId, date])
 }
 

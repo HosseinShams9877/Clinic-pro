@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<link rel="stylesheet" href="doctor.css">
+<link rel="stylesheet" href="finance.css">
+<link rel="stylesheet" href="office.css">
+<link rel="stylesheet" href="patient-portal.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محیط تست کلینیک خیرخواه</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(Vazirmatn-Variable.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f7fd;color:#142e4c;font:16px Vazirmatn,Tahoma,sans-serif}
+main{width:min(880px,calc(100% - 40px));margin:clamp(48px,13vh,112px) auto}
+h1{font-size:clamp(24px,5vw,34px);margin:0 0 24px}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+a{color:inherit;text-decoration:none}
+nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:105px;padding:20px;border:1px solid #cdddef;border-radius:14px;background:#fff;font-weight:750;font-size:clamp(16px,3vw,21px)}
+nav a:hover{background:#fcf1dc;border-color:#d9bd82}
+a:focus-visible{outline:3px solid #326adb;outline-offset:3px}
+.arrow{color:#2859a6;font-size:21px}
+.back{display:inline-block;margin-bottom:18px;color:#2859a6}
+@media(max-width:390px){nav{grid-template-columns:1fr}nav a{min-height:68px}}
+</style>
+<main id="main"></main>
+<script src="numbers.js"></script>
+<script src="persian-calendar.js"></script>
+<script src="surgeries.js"></script>
+<script src="voices.js"></script>
+<script src="finance.js"></script>
+<script src="weekly.js"></script>
+<script src="demo-appointments.js"></script>
+<script src="patients.js"></script>
+<script src="panel-menu.js"></script>
+<script src="doctor.js"></script>
+<script src="office.js"></script>
+<script src="reception.js"></script>
+<script src="loans.js"></script>
+<script src="accounting.js"></script>
+<script src="patient-requests.js"></script>
+<script src="patient-labs.js"></script>
+<script src="patient-messages.js"></script>
+<script src="patient-loans.js"></script>
+<script src="patient-account.js"></script>
+<script src="patient-survey.js"></script>
+<script src="patient-rewards.js"></script>
+<script src="patient-portal.js"></script>
+<script src="staff-payroll.js"></script>
+<script src="staff-requests.js"></script>
+<script src="staff-profile.js"></script>
+<script src="staff-files.js"></script>
+<script src="staff-lunch.js"></script>
+<script src="staff.js"></script>
+<script>
+const panels={doctor:'پنل پزشک',office:'پنل منشی مطب',reception:'پنل پذیرش',accounting:'پنل حسابداری',patient:'پنل بیمار',staff:'پنل پرسنل'};
+const main=document.querySelector('#main');
+function openPage(){
+  const id=location.hash.slice(1);
+  const isDoctor=id==="doctor"||id==="doctor/surgeries"||id==="doctor/voices"||/^doctor\/finance(?:\/(pending|balance|settled))?$/.test(id);
+  const isAccounting=/^accounting(?:\/(review|payables|history|loans))?$/.test(id);
+  const isPatient=/^patient(?:-tests(?:\/(?:blood|glucose))?|-messages(?:\/(?:followup|lab|prep|desk|update|RQ-[A-F0-9]{8}))?|-appointments|-loans|-account|-rewards)?$/.test(id);
+  const isReception=/^reception(?:\/(appointments|patient-requests))?$/.test(id);
+  const isStaff=/^staff(?:\/(messages|shifts|requests|payroll|profile|files|lunch))?$/.test(id);
+  const panel=isReception?panels.reception:isStaff?panels.staff:isPatient?panels.patient:isAccounting?panels.accounting:isDoctor?panels.doctor:Object.hasOwn(panels,id)?panels[id]:null;
+  document.title=(panel?panel+' | ':'')+'محیط تست کلینیک خیرخواه';
+  main.classList.toggle("doctor-main",isStaff || isPatient || isAccounting || isDoctor || id === "office" || id === "office/appointments" || id.startsWith("office/voices") || isReception);
+  if(id === "office/voices" || id === "office/voices/archive"){mountOfficeDashboard(main,id.endsWith("/archive") ? "archive" : "pending");return}
+  if(id === "office/appointments"){mountOfficeAppointments(main);return}
+  if(id === "office"){mountOfficeDashboard(main);return}
+  if(isReception){mountReceptionDashboard(main,id.endsWith("/appointments"),id.endsWith("/patient-requests"));return}
+  if(isStaff){mountStaffPortal(main,id.split("/")[1]);return;}
+  if(isPatient){mountPatientPortal(main);return;}
+  if(isAccounting){mountAccounting(main,id.split("/")[1] || "review");return}
+  if(isDoctor){doctorDashboard(main,...id.split("/").slice(1));return}
+  main.innerHTML=panel
+    ? '<a class="back" href="#">بازگشت به پنل‌ها</a><h1 tabindex="-1">'+panel+'</h1>'
+    : '<a class="back" href="../platform.html#panel-picker">بازگشت به نقشه پلتفرم</a><h1 tabindex="-1">کلینیک خیرخواه</h1><nav aria-label="انتخاب پنل">'+Object.entries(panels).map(([key,title])=>'<a href="#'+key+'">'+title+'<span class="arrow" aria-hidden="true">‹</span></a>').join('')+'</nav>';
+}
+addEventListener('hashchange',()=>{openPage();main.querySelector('h1').focus({preventScroll:location.hash.startsWith('#patient-')})});
+openPage();
+</script>
+</html>

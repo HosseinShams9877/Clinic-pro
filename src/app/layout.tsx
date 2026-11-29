@@ -87,6 +87,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const headerStore = await headers();
   const pathname = headerStore.get("x-pathname") ?? ROUTES.home;
 
+  if (pathname === "/panel" || pathname.startsWith("/panel/")) {
+    return (
+      <html lang="fa" dir="rtl" className={vazirmatn.variable}>
+        <body className="clinic-panel-body">{children}</body>
+      </html>
+    );
+  }
+
   return (
     <html
       lang={HTML_LANG[locale]}
