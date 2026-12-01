@@ -7,6 +7,7 @@ import { readReception } from "@/modules/reception/services/read";
 import { readAccounting } from "@/modules/accounting/services/read";
 import { readPatient } from "@/modules/patient/services/read";
 import { readPersonnel } from "@/modules/personnel/services/read";
+import { secretaryVoiceScope } from "./booking-access";
 
 export function readPanel(actor: PanelActor) {
   switch (actor.role) {
@@ -22,8 +23,8 @@ export function readPanel(actor: PanelActor) {
 export function privateFile(actor: PanelActor, id: string) {
   let access: Prisma.PanelFileWhereInput = { id: { equals: "" } };
   switch (actor.role) {
-    case "doctor": access = { voice: { is: { doctorId: actor.doctorId } } }; break;
-    case "secretary": access = { voice: { is: { OR: [{ secretaryId: actor.id }, { secretaryId: null }] } } }; break;
+    case "doctor": access = { voice: { is: { doctorId: actor.doctorId, deletedAt: null } } }; break;
+    case "secretary": access = { voice: { is: secretaryVoiceScope(actor.id) } }; break;
     case "reception": access = { request: { isNot: null } }; break;
     case "patient": access = { OR: [
       { request: { is: { patientId: actor.patientId } } }, { lab: { is: { patientId: actor.patientId, status: "ready" } } },

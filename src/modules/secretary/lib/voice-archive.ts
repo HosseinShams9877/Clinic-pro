@@ -1,8 +1,7 @@
 import { tehranDay } from "@/core/i18n/civil-date";
-import { faText, normalizedSearch } from "@/core/i18n/numbers";
+import { normalizedSearch } from "@/core/i18n/numbers";
 import type { SurgeryRecord, VoiceRecord } from "@/modules/panels/types/records";
 
-export const voiceCode = (id: string) => faText(/^\d+$/.test(id) ? id : id.slice(0, 8).toUpperCase());
 const atOrAfter = (value: string, from: string) => !from || value >= from;
 const atOrBefore = (value: string, to: string) => !to || value <= to;
 
@@ -12,7 +11,7 @@ export function matchVoice(voice: VoiceRecord, linked: SurgeryRecord[], filters:
   const sent = tehranDay(new Date(voice.at));
   const archived = voice.resolved ? tehranDay(new Date(voice.resolved)) : "";
   return (!filters.doctor || voice.doctor === filters.doctor) &&
-    normalizedSearch([voice.id, voiceCode(voice.id), ...linked.map((row) => row.name)].join(" ")).includes(normalizedSearch(filters.search)) &&
+    normalizedSearch([voice.id, voice.code, ...linked.flatMap((row) => [row.name, row.code])].join(" ")).includes(normalizedSearch(filters.search)) &&
     atOrAfter(sent, filters.sentFrom) && atOrBefore(sent, filters.sentTo) &&
     atOrAfter(archived, filters.archivedFrom) && atOrBefore(archived, filters.archivedTo);
 }

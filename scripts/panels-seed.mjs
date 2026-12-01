@@ -38,6 +38,16 @@ try {
     ["زهرا موسوی", "برداشت کیست تخمدان", -6], ["ندا احمدی", "جراحی پلک", -8],
   ];
   const doctorProfile = await once(db.doctor, "demo-doctor-profile", { userId: doctor.id, specialty: "", sharePercentage: 0 });
+  await db.secretaryDoctor.upsert({
+    where: { secretaryId_doctorId: { secretaryId: secretary.id, doctorId: doctorProfile.id } },
+    create: { secretaryId: secretary.id, doctorId: doctorProfile.id }, update: {},
+  });
+  for (const type of new Set(surgeries.map(([, type]) => type))) {
+    await db.doctorSurgeryType.upsert({
+      where: { doctorId_name: { doctorId: doctorProfile.id, name: type } },
+      create: { doctorId: doctorProfile.id, name: type }, update: {},
+    });
+  }
   const voice = await once(db.voiceMessage, "1031", {
     doctor: { connect: { id: doctorProfile.id } },
     createdAt: stamp(shiftDay(day, -1)), description: "ویس آزمایشی",

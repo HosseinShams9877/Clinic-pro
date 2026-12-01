@@ -11,6 +11,7 @@ import { AppointmentTime } from "./AppointmentTime";
 import { PanelDialog } from "./PanelDialog";
 import { PanelFacts } from "./PanelFacts";
 import { PanelTable } from "./PanelTable";
+import { PanelToast, usePanelToast } from "./PanelToast";
 import { PersianDateField } from "./PersianDateField";
 import { usePanelForm, type SubmitAction } from "./use-panel-form";
 
@@ -25,9 +26,9 @@ const origins: Record<string, string> = {
 type Decision = "confirmed" | "rejected" | "completed";
 type Selection = { kind: "book"; date: string } | { kind: "details" | Decision; id: string };
 
-export function SurgeryCalendar({ rows, submitBook, submitDecision, doctors, mode = "doctor", appointments = false, quick }: {
+export function SurgeryCalendar({ rows, submitBook, submitDecision, doctors, types, mode = "doctor", appointments = false, quick }: {
   rows: SurgeryRecord[]; submitBook: SubmitAction<ActionFor<"book">>; submitDecision?: SubmitAction<ActionFor<"decide">>;
-  doctors?: DoctorOption[]; mode?: "doctor" | "secretary" | "reception"; appointments?: boolean;
+  doctors?: DoctorOption[]; types?: readonly string[]; mode?: "doctor" | "secretary" | "reception"; appointments?: boolean;
   quick?: { date: string; onClose: () => void };
 }) {
   const [week, setWeek] = useState(0);
@@ -43,6 +44,7 @@ export function SurgeryCalendar({ rows, submitBook, submitDecision, doctors, mod
   const active = quick ? { kind: "book" as const, date: quick.date } : selection;
   const row = active && "id" in active ? rows.find((entry) => entry.id === active.id) : undefined;
   const reception = mode === "reception";
+  const toast = usePanelToast();
   const close = () => { setSelection(undefined); quick?.onClose(); };
   const set = (kind: "details" | Decision, id: string) => setSelection({ kind, id });
 
@@ -80,19 +82,20 @@ export function SurgeryCalendar({ rows, submitBook, submitDecision, doctors, mod
       <button type="button" className={reception && week === 0 ? "solid" : undefined} onClick={() => setWeek(0)}>هفته جاری</button>
       <button type="button" onClick={() => setWeek(week + 1)}>هفته بعد</button>
     </div>
-    {mode === "doctor" ? (notice && <p className="doctor-toast" role="status">{notice}</p>)
+    {mode === "doctor" ? <PanelToast message={toast.notice} />
       : <p className="doctor-error reception-message" role="status">{notice}</p>}
     {active?.kind === "book" && <PanelDialog title={reception ? "ثبت نوبت جدید" : "ثبت نوبت جراحی"} onClose={close} plain={!reception}>
-      <AppointmentForm date={active.date} submit={submitBook} doctors={doctors} direct={reception}
-        defaultDoctor={doctor} onCancel={close} onSaved={(date) => {
+      <AppointmentForm date={active.date} submit={submitBook} doctors={doctors} types={types} direct={reception}
+        onCancel={close} onSaved={(date) => {
           setWeek(weekDifference(start, date));
-          setNotice(reception ? "نوبت ثبت شد." : "نوبت در انتظار تأیید پذیرش ثبت شد.");
+          if (mode === "doctor") toast.show("نوبت در انتظار تأیید پذیرش ثبت شد.");
+          else setNotice(reception ? "نوبت ثبت شد." : "نوبت در انتظار تأیید پذیرش ثبت شد.");
           close();
         }} />
     </PanelDialog>}
     {active?.kind === "details" && row && <PanelDialog title="جزئیات نوبت" onClose={close} plain={!reception}>
       <PanelFacts simple={!reception} items={[
-        ["بیمار", row.name], ["روز جراحی", dateShort(row.date)], ["نوع جراحی", row.type || "—"],
+        ["کد نوبت", <bdi key="code">{row.code}</bdi>], ["بیمار", row.name], ["روز جراحی", dateShort(row.date)], ["نوع جراحی", row.type || "—"],
         ...(mode !== "doctor" ? [["پزشک", row.doctor] as const] : []),
         ["ساعت حضور", row.time ? faText(row.time) : "تعیین نشده"], ["وضعیت", surgeryStatuses[row.status]],
         ...(reception ? [["مبدأ درخواست", origins[row.source]] as const] : []),

@@ -54,7 +54,7 @@ export function PaymentHistoryDialog({ doctor, shares, initial, close }: {
         <h3>جزئیات سهم · {surgeryPeriod(detail)}</h3>
         <h4>عمل‌های مشمول</h4>
         <PanelTable headings={["کد عمل", "بیمار", "نوع عمل", "تاریخ عمل"]}
-          rows={detail.cases.map((row) => [row.id, row.patient, row.type, dateNumeric(row.date)])} />
+          rows={detail.cases.map((row) => [<bdi key="code">{row.code}</bdi>, row.patient, row.type, dateNumeric(row.date)])} />
         <h4>پرداخت‌های مربوط</h4>
         {detail.payments.length ? <PanelTable headings={["تاریخ پرداخت یا سررسید", "روش", "مبلغ", "وضعیت", "شماره پیگیری / چک"]}
           rows={detail.payments.map((row) => [

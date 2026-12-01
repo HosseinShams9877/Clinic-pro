@@ -1,7 +1,7 @@
 import type { PanelActor } from "./session";
 import type { PanelAction } from "../types/actions";
 import { book, readMessage } from "@/modules/panels/services/mutations";
-import { voice } from "@/modules/doctor/services/mutations";
+import { deleteVoice, voice } from "@/modules/doctor/services/mutations";
 import { archiveVoice } from "@/modules/secretary/services/mutations";
 import { decide, scheduleReferral } from "@/modules/reception/services/mutations";
 import { share, payments, loanDecide } from "@/modules/accounting/services/mutations";
@@ -13,6 +13,7 @@ export function mutatePanel(actor: PanelActor, action: PanelAction, file?: File)
     case "book": return book(actor, action);
     case "readMessage": return readMessage(actor, action);
     case "voice": return voice(actor, action, file);
+    case "deleteVoice": return deleteVoice(actor, action);
     case "archiveVoice": return archiveVoice(actor, action);
     case "decide": return decide(actor, action);
     case "scheduleReferral": return scheduleReferral(actor, action);

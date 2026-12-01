@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { bookAction, readMessageAction } from "@/modules/panels/schemas/actions";
-import { voiceAction } from "@/modules/doctor/services/mutations";
+import { deleteVoiceAction, voiceAction } from "@/modules/doctor/services/mutations";
 import { archiveVoiceAction } from "@/modules/secretary/services/mutations";
 import { decideAction, scheduleReferralAction } from "@/modules/reception/services/mutations";
 import { shareAction, paymentsAction, loanDecideAction } from "@/modules/accounting/services/mutations";
@@ -9,7 +9,7 @@ import { staffRequestAction, lunchAction } from "@/modules/personnel/services/mu
 
 export const panelAction = z.discriminatedUnion("action", [
   bookAction, readMessageAction,
-  voiceAction,
+  voiceAction, deleteVoiceAction,
   archiveVoiceAction,
   decideAction, scheduleReferralAction,
   shareAction, paymentsAction, loanDecideAction,

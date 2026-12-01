@@ -23,7 +23,7 @@ export function SurgeryList({ rows }: { rows: SurgeryRecord[] }) {
   const completed = rows.filter((row) => row.completed);
   const types = [...new Set(completed.map((row) => row.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
   const query = normalizedSearch(applied.q);
-  const matches = completed.filter((row) => normalizedSearch(row.name + " " + row.id).includes(query) &&
+  const matches = completed.filter((row) => normalizedSearch([row.name, row.code, row.id].join(" ")).includes(query) &&
     (!applied.type || row.type === applied.type) && inRange(row.completed!, applied))
     .toSorted((a, b) => b.completed!.localeCompare(a.completed!) || a.id.localeCompare(b.id));
   const lastPage = Math.max(1, Math.ceil(matches.length / pageSize));
@@ -51,7 +51,7 @@ export function SurgeryList({ rows }: { rows: SurgeryRecord[] }) {
       {matches.length ? <>
         <PanelTable tableClassName="surgery-table" headings={["بیمار", "نوع عمل", "تاریخ واقعی جراحی", "وضعیت سهم", "پرونده"]} mobileLabels
           rows={matches.slice(start, start + pageSize).map((row) => [
-            <span key="name"><strong>{row.name}</strong><small dir="ltr">{row.id}</small></span>,
+            <span key="name"><strong>{row.name}</strong><small><bdi>{row.code}</bdi></small></span>,
             row.type, dateLong(row.completed), <span key="status" className={"surgery-status " + row.share}>{shareLabels[row.share]}</span>,
             <button key="details" type="button" onClick={() => setSelected(row)}>جزئیات</button>,
           ])} />
@@ -63,7 +63,7 @@ export function SurgeryList({ rows }: { rows: SurgeryRecord[] }) {
       </> : <p className="surgery-empty">جراحی‌ای با فیلترهای انتخاب‌شده پیدا نشد.</p>}
     </section>
     {selected && <PanelDialog plain title="جزئیات جراحی انجام‌شده" onClose={() => setSelected(undefined)}>
-      <PanelFacts simple items={[["بیمار", selected.name], ["شناسه جراحی", <bdi dir="ltr" key="id">{selected.id}</bdi>],
+      <PanelFacts simple items={[["بیمار", selected.name], ["کد جراحی", <bdi key="code">{selected.code}</bdi>],
         ["نوع عمل", selected.type], ["تاریخ واقعی جراحی", dateLong(selected.completed)], ["وضعیت سهم", shareLabels[selected.share]]]} />
     </PanelDialog>}
   </>;

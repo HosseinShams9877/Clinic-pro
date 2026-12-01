@@ -82,6 +82,7 @@ model User {
   personnel    PersonnelProfile?
   surgeries    Surgery[]
   assigned     VoiceMessage[]
+  doctorAssignments SecretaryDoctor[]
   messages     Message[]
 }
 
@@ -110,6 +111,26 @@ model Doctor {
   surgeries       Surgery[]
   shares          SurgeryShare[]
   voices          VoiceMessage[]
+  secretaries     SecretaryDoctor[]
+  surgeryTypes    DoctorSurgeryType[]
+}
+
+model SecretaryDoctor {
+  secretaryId String
+  doctorId    String
+  secretary   User   @relation(fields: [secretaryId], references: [id], onDelete: Cascade)
+  doctor      Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@id([secretaryId, doctorId])
+  @@index([doctorId])
+}
+
+model DoctorSurgeryType {
+  doctorId String
+  name     String
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@id([doctorId, name])
 }
 
 model Surgery {
@@ -193,6 +214,7 @@ model VoiceMessage {
   status      String @default("pending")
   createdAt   DateTime @default(now())
   archivedAt  DateTime?
+  deletedAt   DateTime?
   doctor      Doctor @relation(fields: [doctorId], references: [id])
   secretary   User? @relation(fields: [secretaryId], references: [id])
   file        PanelFile @relation(fields: [filePath], references: [id])

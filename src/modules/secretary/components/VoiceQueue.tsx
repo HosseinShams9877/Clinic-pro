@@ -1,7 +1,7 @@
 "use client";
 
 // The voice queue expands forms and applies archive filters without replacing DOM nodes.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { dateNumeric, tehranDay, timestampTime } from "@/core/i18n/civil-date";
 import { faText, field } from "@/core/i18n/numbers";
 import { AppointmentForm } from "@/components/panel/AppointmentForm";
@@ -14,7 +14,7 @@ import { usePanelForm, type SubmitAction } from "@/components/panel/use-panel-fo
 import type { SurgeryRecord, VoiceRecord } from "@/modules/panels/types/records";
 import type { SecretaryAction } from "../types";
 import { surgeryTypes } from "../constants/surgery-types";
-import { matchVoice, voiceCode } from "../lib/voice-archive";
+import { matchVoice } from "../lib/voice-archive";
 
 const initialFilters = { doctor: "", search: "", sentFrom: "", sentTo: "", archivedFrom: "", archivedTo: "" };
 const stamp = (value: string) => dateNumeric(tehranDay(new Date(value)));
@@ -60,12 +60,12 @@ export function VoiceQueue({ rows, voices, archive, showTabs, submit }: {
         .map((label) => <span key={label}>{label}</span>)}
     </div>
     {visible.map((voice, index) => <VoiceCard key={voice.id} voice={voice} rows={linked(voice)}
-      archive={archive} showTabs={showTabs} initiallyOpen={index === 0} playing={playing} onPlay={setPlaying} submit={submit} />)}
+      archive={archive} initiallyOpen={index === 0} playing={playing} onPlay={setPlaying} submit={submit} />)}
   </section>;
 }
 
-function VoiceCard({ voice, rows, archive, showTabs, initiallyOpen, submit, playing, onPlay }: {
-  voice: VoiceRecord; rows: SurgeryRecord[]; archive: boolean; showTabs: boolean; initiallyOpen: boolean;
+function VoiceCard({ voice, rows, archive, initiallyOpen, submit, playing, onPlay }: {
+  voice: VoiceRecord; rows: SurgeryRecord[]; archive: boolean; initiallyOpen: boolean;
   submit: SubmitAction<SecretaryAction>; playing: string; onPlay: (id: string) => void;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
@@ -73,9 +73,12 @@ function VoiceCard({ voice, rows, archive, showTabs, initiallyOpen, submit, play
   const [saved, setSaved] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const audio = useRef<HTMLAudioElement>(null);
+  const detail = useRef<HTMLElement>(null);
   const form = usePanelForm(submit);
-  const label = "ویس " + voiceCode(voice.id);
+  const label = "ویس " + voice.code;
   const id = "office-voice-" + voice.id;
+  const canArchive = archive || rows.length > 0;
+  const archiveLabel = archive ? "بازگشایی ویس" : "پایان رسیدگی و بایگانی";
   useEffect(() => {
     if (playing && playing !== voice.id) audio.current?.pause();
   }, [playing, voice.id]);
@@ -85,25 +88,34 @@ function VoiceCard({ voice, rows, archive, showTabs, initiallyOpen, submit, play
       window.location.hash = archive ? "#office/voices" : "#office/voices/archive";
     }
   }
+  function togglePlayback() {
+    if (audio.current?.paused) void audio.current.play().catch(() => form.setError("پخش ویس ممکن نیست."));
+    else audio.current?.pause();
+  }
+  function openBooking() {
+    setOpen(true);
+    requestAnimationFrame(() => detail.current?.querySelector<HTMLElement>(archive ? "header button" : 'input[name="name"]')?.focus());
+  }
+  function askArchive() {
+    form.setError("");
+    setConfirm(true);
+  }
   return <article className="office-voice">
     <div className="office-voice-row">
-      <div className="office-voice-name"><strong>{label}</strong><span>{voice.doctor}</span></div>
+      <div className="office-voice-name"><strong>ویس <bdi>{voice.code}</bdi></strong><span>{voice.doctor}</span></div>
       <div className="office-stamp"><span>{stamp(voice.at)}</span><small>ساعت {timestampTime(voice.at)}</small>
         {voice.resolved && <small>بایگانی {stamp(voice.resolved)}</small>}</div>
       <audio ref={audio} src={voice.audio} controls preload="metadata" aria-label={"پخش " + label}
         onPlay={() => onPlay(voice.id)} />
       <span className="office-count">{faText(rows.length)} نوبت</span>
       <div className="office-actions">
-        <button type="button" className="solid" aria-expanded={open} aria-controls={id} onClick={() => setOpen(true)}>{archive ? "مشاهده جزئیات" : "رزرو نوبت جراحی"}</button>
-        <button type="button" data-toggle-booking="" aria-label={"باز یا بسته کردن جزئیات " + label}
-          aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>⌄</button>
+        <button type="button" className="solid" aria-expanded={open} aria-controls={id} onClick={openBooking}>{archive ? "مشاهده جزئیات" : "رزرو نوبت جراحی"}</button>
+        <VoiceActions label={label} onDetails={() => setOpen(!open)} open={open}
+          onPlayback={togglePlayback} onArchive={askArchive} archiveLabel={archiveLabel} canArchive={canArchive} />
       </div>
     </div>
-    <section id={id} className="office-detail" hidden={!open}>
-      <header><h3>{label} · {voice.doctor}</h3><button type="button" onClick={() => {
-        if (audio.current?.paused) void audio.current.play().catch(() => form.setError("پخش ویس ممکن نیست."));
-        else audio.current?.pause();
-      }}>پخش / مکث ویس</button></header>
+    <section ref={detail} id={id} className="office-detail" hidden={!open}>
+      <header><h3>ویس <bdi>{voice.code}</bdi> · {voice.doctor}</h3><button type="button" onClick={togglePlayback}>پخش / مکث ویس</button></header>
       {voice.note && <p className="office-note">{voice.note}</p>}
       <div className="office-detail-grid">
         {archive ? <section className="office-card"><h4>اطلاعات ویس بایگانی‌شده</h4><PanelFacts simple items={[
@@ -113,21 +125,58 @@ function VoiceCard({ voice, rows, archive, showTabs, initiallyOpen, submit, play
         <section className="office-card">
           <h4>نوبت‌های متصل به همین ویس ({faText(rows.length)})</h4>
           {rows.length ? <PanelTable headings={["کد نوبت", "نام بیمار", "روز پیشنهادی", "وضعیت"]} label="نوبت‌های جراحی"
-            rows={rows.map((row) => [row.id, row.name, dateNumeric(row.date),
+            rows={rows.map((row) => [<bdi key="code">{row.code}</bdi>, row.name, dateNumeric(row.date),
               <span key="status" className={"office-status " + row.status}>{surgeryStatuses[row.status]}
                 {row.reason && <small className="office-reason">{row.reason}</small>}</span>])} />
             : <p className="office-empty">هنوز نوبتی ثبت نشده است.</p>}
           {!archive && <button className="office-next" type="button" onClick={() => { setFormKey(formKey + 1); setSaved(false); }}>ثبت بیمار بعدی</button>}
-          {(archive || showTabs) && <button type="button" disabled={!archive && rows.length === 0} onClick={() => setConfirm(true)}>
-            {archive ? "بازگشایی ویس" : "پایان رسیدگی و بایگانی"}</button>}
+          <button type="button" disabled={!canArchive} onClick={askArchive}>{archiveLabel}</button>
           <p className="office-message success" role="status">{saved ? "نوبت در صف پذیرش ثبت شد." : ""}</p>
-          {!confirm && <p className="office-message" role="alert">{form.error}</p>}
         </section>
       </div>
     </section>
+    {!confirm && form.error && <p className="office-message" role="alert">{form.error}</p>}
     {confirm && <PanelDialog title={archive ? "بازگشایی ویس" : "بایگانی ویس"} onClose={() => setConfirm(false)}>
-      <p>{label} · {voice.doctor}</p><p className="office-message" role="alert">{form.error}</p>
-      <button className="solid" type="button" disabled={form.pending} onClick={changeArchive}>تأیید</button>
+      <p>ویس <bdi>{voice.code}</bdi> · {voice.doctor}</p><p className="office-message" role="alert">{form.error}</p>
+      <button className="solid" type="button" disabled={form.pending} onClick={changeArchive}>{archive ? "بازگشایی" : "بایگانی"}</button>
     </PanelDialog>}
   </article>;
+}
+
+function VoiceActions({ label, open, canArchive, archiveLabel, onDetails, onPlayback, onArchive }: {
+  label: string; open: boolean; canArchive: boolean; archiveLabel: string;
+  onDetails: () => void; onPlayback: () => void; onArchive: () => void;
+}) {
+  const id = useId();
+  const [expanded, setExpanded] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = (event: PointerEvent) => { if (!menu.current?.contains(event.target as Node)) setExpanded(false); };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [expanded]);
+  function run(action: () => void) {
+    trigger.current?.focus();
+    setExpanded(false);
+    action();
+  }
+  return <div className="office-action-menu" ref={menu}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false); }}
+    onKeyDown={(event) => {
+      if (expanded && event.key === "Escape") {
+        event.preventDefault();
+        trigger.current?.focus();
+        setExpanded(false);
+      }
+    }}>
+    <button type="button" ref={trigger} aria-label={"عملیات " + label} aria-expanded={expanded} aria-controls={id}
+      onClick={() => setExpanded(!expanded)}>عملیات <span aria-hidden="true">⌄</span></button>
+    <div id={id} className="office-action-options" hidden={!expanded}>
+      <button type="button" onClick={() => run(onDetails)}>{open ? "بستن جزئیات" : "مشاهده جزئیات"}</button>
+      <button type="button" onClick={() => run(onPlayback)}>پخش / مکث ویس</button>
+      <button type="button" disabled={!canArchive} onClick={() => run(onArchive)}>{archiveLabel}</button>
+    </div>
+  </div>;
 }

@@ -278,7 +278,7 @@
     @apply [font-size:13px];
   }
 
-  .clinic-panel-body .doctor-tabs button.active {
+  .clinic-panel-body .doctor-tabs button[aria-pressed="true"] {
     border-color: var(--panel-action);
     background: var(--c-white,#fff);
     color: var(--panel-action);
@@ -375,6 +375,40 @@
     @apply [border-radius:7px];
     color: inherit;
     background: var(--c-white,#fff);
+  }
+
+  .clinic-panel-body .panel-surgery-type {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .clinic-panel-body .panel-surgery-options {
+    max-height: 180px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid var(--panel-field-border);
+    border-radius: 8px;
+    background: var(--panel-filter-control-surface);
+    font-size: .875rem;
+  }
+
+  .clinic-panel-body .panel-surgery-options:empty {
+    display: none;
+  }
+
+  .clinic-panel-body .panel-surgery-options li {
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .clinic-panel-body .panel-surgery-options li:is(:hover,[aria-selected="true"],[data-active="true"]) {
+    background: var(--panel-action-hover);
+    color: var(--panel-action-ink);
   }
 
   .clinic-panel-body .doctor-error {
@@ -633,6 +667,13 @@
     border: 1px solid var(--panel-voice-filter-border);
     @apply [border-radius:11px];
     margin-bottom: 10px;
+  }
+
+  .clinic-panel-body .voice-row-actions {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
   .clinic-panel-body .voice-filters label {
@@ -1353,6 +1394,7 @@
     @apply flex;
     @apply [gap:5px];
     @apply justify-center;
+    @apply flex-wrap;
   }
 
   .clinic-panel-body .office-actions button {
@@ -1360,8 +1402,32 @@
     @apply [font-size:.88rem];
   }
 
-  .clinic-panel-body .office-actions [aria-expanded=true][data-toggle-booking] {
-    transform: rotate(180deg);
+  .clinic-panel-body .office-action-menu {
+    position: relative;
+  }
+
+  .clinic-panel-body .office-action-options:not([hidden]) {
+    position: absolute;
+    z-index: 2;
+    inset-inline-end: 0;
+    inset-block-start: calc(100% + 4px);
+    min-inline-size: max-content;
+    display: grid;
+    gap: 4px;
+    padding: 5px;
+    border: 1px solid var(--panel-card-border);
+    border-radius: 8px;
+    background: var(--panel-filter-control-surface);
+  }
+
+  .clinic-panel-body .office-actions .office-action-options button {
+    min-height: 36px;
+    text-align: start;
+  }
+
+  .clinic-panel-body .office-action-options button:disabled {
+    opacity: .55;
+    cursor: default;
   }
 
   .clinic-panel-body .office-detail {
@@ -4167,7 +4233,7 @@
   .clinic-panel-body .reception-nav .panel-sign-out button:hover,
   .clinic-panel-body .patient-navigation .panel-sign-out button:hover { background: var(--panel-action-hover); }
   .clinic-panel-body .reception-nav .panel-sign-out button span:first-child { min-width: 15px; }
-  .clinic-panel-body .voice-upload-form { @apply block; }
+  .clinic-panel-body .doctor-dialog form.voice-upload-form { @apply block; }
   .clinic-panel-body .doctor-dialog .panel-file-button { @apply relative inline-flex items-center;
     min-height: 38px; cursor: pointer; padding: 4px 11px;
     border: 1px solid var(--panel-action-border); border-radius: 8px; color: var(--panel-action-ink); background: var(--panel-action-surface); font: inherit; font-weight: 700; }

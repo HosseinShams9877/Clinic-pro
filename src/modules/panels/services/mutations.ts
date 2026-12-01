@@ -2,23 +2,26 @@ import { panelDb as db } from "@/modules/panels/services/db";
 import type { PanelActor } from "@/modules/panels/services/session";
 import type { ActionFor } from "@/modules/panels/types/actions";
 import { allow, need } from "@/modules/panels/services/shared-workflow";
+import { secretaryDoctorScope, secretaryVoiceScope } from "./booking-access";
 
 export async function book(actor: PanelActor, action: ActionFor<"book">) {
   allow(actor, "doctor", "secretary", "reception");
-  const voice = action.voiceId ? await db.voiceMessage.findFirst({
-    where: { id: action.voiceId, status: "pending", OR: [{ secretaryId: actor.id }, { secretaryId: null }] },
-  }) : null;
-  if (action.voiceId) {
-    allow(actor, "secretary");
-    need(voice, "ویس در دسترس نیست.", 404);
-  }
-  const doctorId = need(actor.doctorId ?? voice?.doctorId ?? action.doctorId, "پزشک را انتخاب کنید.");
-  need(await db.doctor.findUnique({ where: { id: doctorId } }), "پزشک در دسترس نیست.", 404);
+  if (action.voiceId) allow(actor, "secretary");
   const direct = actor.role === "reception";
   await db.$transaction(async (tx) => {
+    const voice = action.voiceId ? need(await tx.voiceMessage.findFirst({
+      where: { id: action.voiceId, status: "pending", ...secretaryVoiceScope(actor.id) },
+      select: { id: true, doctorId: true },
+    }), "ویس در دسترس نیست.", 404) : null;
+    const doctorId = need(actor.role === "doctor" ? actor.doctorId : voice?.doctorId ?? action.doctorId, "پزشک را انتخاب کنید.");
+    const doctor = need(await tx.doctor.findFirst({
+      where: { id: doctorId, ...(actor.role === "secretary" ? secretaryDoctorScope(actor.id) : { user: { enabled: true } }) },
+      select: { surgeryTypes: { where: { name: action.type }, select: { name: true } } },
+    }), "پزشک در دسترس نیست.", 404);
+    if (direct) need(doctor.surgeryTypes.length, "نوع جراحی را از فهرست این پزشک انتخاب کنید.");
     if (voice) {
       const acquired = await tx.voiceMessage.updateMany({
-        where: { id: voice.id, status: "pending", OR: [{ secretaryId: actor.id }, { secretaryId: null }] },
+        where: { id: voice.id, status: "pending", ...secretaryVoiceScope(actor.id) },
         data: { secretaryId: actor.id },
       });
       need(acquired.count, "ویس در دسترس نیست.", 409);

@@ -13,5 +13,3 @@ export function sharePeriod(share: ShareRecord) {
 export function lastPaidDate(payments: ShareRecord["payments"]) {
   return payments.reduce((latest, row) => row.status === "paid" && row.date > latest ? row.date : latest, "");
 }
-
-export const voiceCode = (id: string) => id.length > 12 ? "V-" + id.slice(0, 8) : id;

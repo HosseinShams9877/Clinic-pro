@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { panelDb as db } from "./db";
 import { tehranDay } from "@/core/i18n/civil-date";
+import { surgeryCode } from "./record-code";
 
 export const fileUrl = (id: string) => "/api/panels/files/" + encodeURIComponent(id);
 export const dayOf = (date: Date) => tehranDay(date);
@@ -9,7 +10,7 @@ export const surgeryInclude = { doctor: { select: { user: { select: { displayNam
 } satisfies Prisma.SurgeryInclude;
 type SurgeryRow = Prisma.SurgeryGetPayload<{ include: typeof surgeryInclude }>;
 export const surgeryView = (r: SurgeryRow) => ({
-  id: r.id, doctorId: r.doctorId, doctor: r.doctor.user.displayName, name: r.patientName,
+  id: r.id, code: surgeryCode(r.id), doctorId: r.doctorId, doctor: r.doctor.user.displayName, name: r.patientName,
   phone: r.patientPhone, type: r.surgeryType, source: r.author.role === "secretary" ? "office" : r.author.role,
   date: r.confirmedDate ?? r.proposedDate, d: r.confirmedDate ?? r.proposedDate, proposed: r.proposedDate,
   time: r.confirmedTime ?? "", status: r.status, reason: r.rejectionReason, voiceId: r.voiceId,
@@ -24,7 +25,7 @@ export const shareView = (share: Prisma.SurgeryShareGetPayload<{ include: typeof
   mode: share.items.some((item) => item.amount != null) ? "each" : "total",
   total: Number(share.amount), paid: Number(share.paidAmount),
   cases: share.items.map(({ surgery, amount }) => ({
-    id: surgery.id, doctor: share.doctor.user.displayName, patient: surgery.patientName,
+    id: surgery.id, code: surgeryCode(surgery.id), doctor: share.doctor.user.displayName, patient: surgery.patientName,
     type: surgery.surgeryType, date: surgery.completedDate!, amount: amount == null ? undefined : Number(amount),
   })).sort((a, b) => a.date.localeCompare(b.date)),
   payments: share.payments.map((p) => ({
