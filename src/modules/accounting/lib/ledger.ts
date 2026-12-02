@@ -8,6 +8,7 @@ export type PaymentDraft = Omit<PaymentRow, "amount"> & { amount: string };
 export const newPayment = (): PaymentDraft => ({ method: "حواله", amount: "", status: "paid", date: "", reference: "" });
 export const balance = (share: ShareRecord) => share.total - share.paid;
 export const scheduled = (share: ShareRecord) => share.payments.reduce((sum, row) => sum + (row.status === "planned" ? row.amount : 0), 0);
+export const unallocated = (share: ShareRecord) => Math.max(0, balance(share) - scheduled(share));
 export const paymentsFromDrafts = (drafts: PaymentDraft[]) => drafts.map((row) => ({ ...row, amount: parseAmount(row.amount) }));
 export const totalPayments = (rows: PaymentRow[]) => rows.reduce((sum, row) => sum + row.amount, 0);
 
@@ -23,6 +24,16 @@ export function paidHistory(shares: readonly ShareRecord[], { from, to }: { from
     .filter(({ status, date }) => status === "paid" && (!from || date >= from) && (!to || date <= to))
     .map((payment) => ({ payment, share })))
     .sort((a, b) => b.payment.date.localeCompare(a.payment.date));
+}
+
+export const paymentReference = (method: string, reference: string) =>
+  !reference || method === "نقد" ? "—" : (method === "چک" ? "شماره چک · " : "شماره پیگیری حواله · ") + reference;
+
+export function outstandingPayments(share: ShareRecord) {
+  return [
+    ...share.payments.filter((row) => row.status === "planned"),
+    ...(unallocated(share) ? [{ date: share.dueDate ?? "", amount: unallocated(share), id: "", method: "تعیین نشده", reference: "", status: "planned" }] : []),
+  ];
 }
 
 export function pendingSurgeries(rows: SurgeryRecord[], shares: ShareRecord[]) {

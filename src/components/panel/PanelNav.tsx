@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { PanelIcon, type PanelIconName } from "./PanelIcon";
 import { PanelSidebar } from "./PanelSidebar";
+import { PanelPassword } from "./PanelPassword";
 
 export type PanelLink = readonly [PanelIconName, string, string];
 
@@ -47,6 +48,7 @@ export function PanelNav({ role, links, active, patient = false }: {
   return <PanelSidebar label={"منوی " + role} brand={brand} patient={patient}>
     {links.map(([icon, label, href]) => <a key={href} href={href} aria-current={active === href ? "page" : undefined}>
       <PanelIcon name={icon} />{patient ? label : <span>{label}</span>}</a>)}
+    {!patient && role !== "ادمین" && <PanelPassword />}
     <PanelSignOut />
   </PanelSidebar>;
 }

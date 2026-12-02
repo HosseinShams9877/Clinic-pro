@@ -1,0 +1,212 @@
+@layer components {
+  .clinic-panel-body :is(.clinic-admin-shell .office-main,.clinic-account-page,.clinic-cms) { min-inline-size: 0; }
+  .clinic-panel-body .clinic-account-page { display: grid; gap: 16px; inline-size: 100%; }
+  .clinic-panel-body .clinic-account-card {
+    background: var(--c-white, #fff);
+    border: 1px solid var(--panel-admin-line);
+    border-radius: 16px;
+    padding: clamp(14px, 3vw, 24px);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .clinic-panel-body .clinic-account-card h2 { margin: 0; font-size: 1.15rem; }
+  .clinic-panel-body .clinic-account-card p { margin: 6px 0; color: var(--panel-admin-muted); }
+  .clinic-panel-body .clinic-account-card dl { margin-block: 12px; }
+  .clinic-panel-body .clinic-account-card dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 10px;
+    border-block-end: 1px solid var(--panel-admin-line);
+  }
+  .clinic-panel-body .clinic-account-card dd { margin: 0; font-weight: 650; }
+  .clinic-panel-body .clinic-account-form,
+  .clinic-panel-body .clinic-permission-grid,
+  .clinic-panel-body .clinic-cms-list { display: grid; gap: 12px; min-inline-size: 0; }
+  .clinic-panel-body .clinic-account-form[hidden] { display: none; }
+  .clinic-panel-body :is(.clinic-account-page,.clinic-permission-grid,.clinic-cms) label { display: grid; gap: 5px; min-inline-size: 0; }
+  .clinic-panel-body :is(.clinic-account-page,.clinic-permission-grid,.clinic-cms,.clinic-cms-dialog)
+    :is(input:not([type="checkbox"]),select,textarea) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 8px 12px;
+    color: inherit;
+    background: var(--panel-admin-field-surface);
+    border: 1px solid var(--panel-admin-field-border);
+    border-radius: 8px;
+  }
+  .clinic-panel-body :is(.clinic-account-page,.clinic-cms-dialog) textarea { resize: vertical; }
+  .clinic-panel-body .clinic-user-tabs,
+  .clinic-panel-body .clinic-admin-actions,
+  .clinic-panel-body .accounting-account-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .clinic-panel-body .doctor-shell .clinic-user-tabs button[aria-pressed="true"] {
+    background: var(--panel-admin-selected);
+    color: var(--panel-admin-selected-ink);
+    border-color: var(--panel-admin-line);
+  }
+  .clinic-panel-body .clinic-admin-actions > label { flex: 1 1 142px; }
+  .clinic-panel-body .clinic-user-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    align-items: end;
+    gap: 12px;
+    min-inline-size: 0;
+  }
+  .clinic-panel-body .clinic-thread { display: grid; gap: 12px; min-inline-size: 0; }
+  .clinic-panel-body .clinic-thread-meta,
+  .clinic-panel-body .clinic-thread-events header {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .clinic-panel-body .clinic-thread-status { border-radius: 8px; background: var(--panel-admin-cms-media); padding: 4px 8px; }
+  .clinic-panel-body .clinic-thread-events { display: grid; gap: 8px; }
+  .clinic-panel-body .clinic-thread-events article {
+    padding: 12px; border-radius: 10px; border: 1px solid var(--panel-admin-line);
+    background: var(--panel-admin-field-surface); overflow-wrap: anywhere;
+  }
+  .clinic-panel-body .clinic-thread-events article[data-side="recipient"] { background: var(--panel-admin-cms-path); }
+  .clinic-panel-body .clinic-thread-events p { white-space: pre-wrap; margin-block: 6px 0; }
+  .clinic-panel-body .clinic-thread-events time { color: var(--panel-admin-muted); font-size: .875rem; }
+  .clinic-panel-body .doctor-dialog form.clinic-thread-form { grid-template-columns: minmax(0, 1fr); }
+  .clinic-panel-body .clinic-thread-form textarea {
+    min-inline-size: 0; inline-size: 100%; padding: 8px 12px; border-radius: 8px;
+    color: inherit; background: var(--panel-admin-field-surface); border: 1px solid var(--panel-admin-field-border);
+  }
+  .clinic-panel-body .clinic-recipient-results {
+    display: grid; gap: 5px; max-block-size: 210px; overflow: auto; margin-block-start: 6px;
+  }
+  .clinic-panel-body .clinic-recipient-results button { text-align: start; overflow-wrap: anywhere; }
+  .clinic-panel-body .clinic-thread-form .clinic-admin-check input { inline-size: auto; }
+  .clinic-panel-body .clinic-permission-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+  .clinic-panel-body .clinic-admin-check { display: flex; align-items: center; gap: 8px; }
+  .clinic-panel-body .clinic-admin-check input { width: auto; }
+  .clinic-panel-body .clinic-shift-matrix th { white-space: nowrap; }
+  .clinic-panel-body .clinic-shift-matrix button small { display: block; white-space: nowrap; }
+  .clinic-panel-body .clinic-account-form [role="status"]:empty { display: none; }
+  .clinic-panel-body .reception-nav > button.panel-password-button {
+    inline-size: 100%;
+    min-block-size: 40px;
+    text-align: start;
+    background: transparent;
+    border-color: transparent;
+    color: inherit;
+  }
+  .clinic-panel-body .reception-nav > button.panel-password-button:hover { background: var(--panel-action-hover); }
+
+  .clinic-panel-body .clinic-lab-workspace .clinic-lab-upload {
+    position: relative;
+    cursor: pointer;
+    gap: 6px;
+    padding: 12px;
+    border: 1px dashed var(--panel-admin-lab-border);
+    border-radius: 12px;
+    background: var(--panel-admin-lab-surface);
+  }
+  .clinic-panel-body .clinic-lab-workspace .clinic-lab-upload input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    min-block-size: 0;
+    opacity: 0;
+    padding: 0;
+  }
+  .clinic-panel-body .clinic-lab-upload:focus-within { outline: 2px solid var(--panel-focus); outline-offset: 2px; }
+  .clinic-panel-body .clinic-lab-file-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .clinic-panel-body .clinic-lab-file-row bdi { min-inline-size: 0; overflow-wrap: anywhere; color: var(--panel-admin-muted); }
+  .clinic-panel-body .clinic-lab-file-action { font-weight: 700; color: var(--panel-action-ink);
+    background: var(--panel-admin-cms-media); border-radius: 8px; padding: 7px 10px; }
+  .clinic-panel-body .doctor-shell .clinic-lab-history table { min-inline-size: 0; table-layout: fixed; }
+  .clinic-panel-body .clinic-account-card td { overflow-wrap: anywhere; }
+
+  .clinic-panel-body .clinic-cms-note { margin: 12px 0; font-size: .875rem; color: var(--panel-admin-muted); }
+  .clinic-panel-body :is(.clinic-cms-filters,.clinic-cms-item,.clinic-cms-history) {
+    background: var(--c-white, #fff);
+    border: 1px solid var(--panel-admin-line);
+    border-radius: 12px;
+  }
+  .clinic-panel-body .clinic-cms-filters { padding: 12px; margin-bottom: 12px; align-items: end; }
+  .clinic-panel-body .clinic-cms-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 9px 11px;
+    overflow-wrap: anywhere;
+  }
+  .clinic-panel-body .clinic-cms-item:has(.clinic-cms-thumb) { grid-template-columns: 116px minmax(0, 1fr) auto; }
+  .clinic-panel-body .clinic-cms-item h2 { font-size: 1.13rem; font-weight: 650; margin: 0; }
+  .clinic-panel-body :is(.clinic-cms-item p,.clinic-cms-path) { font-size: .875rem; color: var(--panel-admin-muted); }
+  .clinic-panel-body .clinic-cms-pagination { margin-top: 12px; }
+  .clinic-panel-body :is(.clinic-cms-thumb,.clinic-cms-media) {
+    display: grid; place-items: center; overflow: hidden; min-inline-size: 0;
+    border: 1px solid var(--panel-admin-line); border-radius: 8px; background: var(--panel-admin-cms-media);
+    color: var(--panel-admin-muted); font-size: .875rem;
+  }
+  .clinic-panel-body .clinic-cms-thumb { block-size: 66px; }
+  .clinic-panel-body .clinic-cms-media { min-block-size: 115px; max-block-size: 260px; }
+  .clinic-panel-body :is(.clinic-cms-thumb,.clinic-cms-media) :is(img,video) { inline-size: 100%; block-size: 100%; object-fit: contain; }
+  .clinic-panel-body .clinic-cms-thumb img { object-fit: cover; }
+  .clinic-panel-body .clinic-cms-dialog > :is(label,div,article,p) + :is(label,div,article,p) { margin-block-start: 12px; }
+  .clinic-panel-body :is(.clinic-cms-path,.clinic-cms-preview) { padding: 8px 10px; border-radius: 8px; background: var(--panel-admin-cms-path); }
+  .clinic-panel-body .clinic-cms-preview { min-block-size: 140px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .clinic-panel-body .clinic-cms-preview.mobile { inline-size: min(390px, 100%); margin-inline: auto; }
+  .clinic-panel-body .doctor-dialog.clinic-cms-preview-dialog { width: min(1190px, calc(100% - 24px)); }
+  .clinic-panel-body .clinic-cms-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow-wrap: anywhere; }
+  .clinic-panel-body .clinic-cms-history { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 8px; }
+  .clinic-panel-body .clinic-cms-text-layout { display: grid; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 12px; }
+  .clinic-panel-body :is(.clinic-cms-tree,.clinic-cms-text-panel) {
+    min-inline-size: 0; padding: 12px; background: var(--c-white, #fff); border: 1px solid var(--panel-admin-line); border-radius: 12px;
+  }
+  .clinic-panel-body .clinic-cms-tree { max-block-size: 74vh; overflow: auto; }
+  .clinic-panel-body .clinic-cms-tree details { border-block-end: 1px solid var(--panel-admin-line); padding: 6px 2px; }
+  .clinic-panel-body .clinic-cms-tree summary { cursor: pointer; font-weight: 700; padding: 6px; }
+  .clinic-panel-body .clinic-cms-tree button { text-align: start; inline-size: 100%; border: 0; font-weight: 500; }
+  .clinic-panel-body .clinic-cms-tree button[aria-current="true"] { background: var(--panel-admin-selected); color: var(--panel-admin-selected-ink); }
+  .clinic-panel-body .clinic-cms-text-field { display: grid; gap: 8px; border-block-start: 1px solid var(--panel-admin-line); padding-block: 10px; }
+  .clinic-panel-body .clinic-cms-text-field button { justify-self: start; }
+  .clinic-panel-body .clinic-cms-mobile-back { display: none; }
+  @media (max-width: 760px) {
+    .clinic-panel-body .clinic-cms-text-layout { display: block; }
+    .clinic-panel-body .clinic-cms-tree { max-block-size: none; }
+    .clinic-panel-body .clinic-cms-text-layout:not(.choosing) .clinic-cms-tree,
+    .clinic-panel-body .clinic-cms-text-layout.choosing .clinic-cms-text-panel { display: none; }
+    .clinic-panel-body .clinic-cms-mobile-back { display: inline-block; }
+  }
+
+  .clinic-panel-body .doctor-dialog.accounting-flow-dialog { width: min(1020px, calc(100% - 24px)); }
+  .clinic-panel-body .doctor-dialog.accounting-compact-payment { width: min(570px, calc(100% - 24px)); }
+  .clinic-panel-body .accounting-flow-period {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    padding: 10px; border-radius: 10px; background: var(--panel-admin-cms-path); margin-bottom: 12px;
+  }
+  .clinic-panel-body .accounting-flow-period div { display: grid; gap: 4px; }
+  .clinic-panel-body .accounting-flow-status { display: inline-block; padding: 4px 8px; border-radius: 8px; }
+  .clinic-panel-body .accounting-flow-status[data-status="overdue"] { background: var(--panel-waiting-appointment-surface); color: var(--panel-error); }
+  .clinic-panel-body .accounting-flow-status[data-status="today"] { background: var(--panel-admin-selected); color: var(--panel-admin-selected-ink); }
+  .clinic-panel-body .accounting-flow-status[data-status="upcoming"] { background: var(--panel-admin-cms-media); color: var(--panel-action-ink); }
+  .clinic-panel-body .accounting-flow-status[data-status="paid"] { background: var(--panel-confirmed-appointment-surface); color: var(--panel-confirmed-appointment-ink); }
+
+  @media (max-width: 640px) {
+    .clinic-panel-body .clinic-cms-item:has(.clinic-cms-thumb) { grid-template-columns: 72px minmax(0, 1fr); }
+    .clinic-panel-body .clinic-cms-item:has(.clinic-cms-thumb) .clinic-admin-actions { grid-column: 2; }
+    .clinic-panel-body .clinic-cms-thumb { block-size: 58px; }
+    .clinic-panel-body .clinic-cms-pair { grid-template-columns: minmax(0, 1fr); }
+    .clinic-panel-body :is(.clinic-lab-history,.clinic-users .doctor-table-wrap:has(td[data-label])) { border: 0; }
+    .clinic-panel-body :is(.clinic-lab-history,.clinic-users .doctor-table-wrap:has(td[data-label])) thead {
+      position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    .clinic-panel-body .doctor-shell :is(.clinic-lab-history,.clinic-users .doctor-table-wrap:has(td[data-label])) table {
+      min-inline-size: 0; display: block;
+    }
+    .clinic-panel-body :is(.clinic-lab-history,.clinic-users .doctor-table-wrap:has(td[data-label])) :is(tbody,tr) { display: grid; gap: 8px; }
+    .clinic-panel-body :is(.clinic-lab-history,.clinic-users .doctor-table-wrap:has(td[data-label])) tr {
+      padding: 8px; background: var(--c-white, #fff); border: 1px solid var(--panel-admin-line); border-radius: 10px;
+    }
+    .clinic-panel-body :is(.clinic-lab-history,.clinic-users .doctor-table-wrap:has(td[data-label])) td {
+      display: flex; justify-content: space-between; gap: 10px; text-align: end; flex-wrap: wrap;
+    }
+    .clinic-panel-body :is(.clinic-lab-history,.clinic-users .doctor-table-wrap:has(td[data-label])) td::before {
+      content: attr(data-label); font-weight: 700; color: var(--panel-admin-muted); text-align: start;
+    }
+  }
+}

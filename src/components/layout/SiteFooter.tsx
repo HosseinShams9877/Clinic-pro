@@ -5,6 +5,8 @@ import { type Locale } from "@/core/i18n/locales";
 import { t } from "@/modules/i18n/messages";
 import { Icon, LogoMark } from "@/components/shared/Icon";
 
+const panelLogin = { fa: "ورود به پنل", en: "Panel sign-in", ar: "الدخول إلى اللوحة" } as const;
+
 /**
  * SiteFooter — the reference footer DOM (پلتفرم/index.html footer) hooked to
  * the fidelity port: `.footer > .container.foot-grid` (brand, departments,
@@ -36,13 +38,15 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </span>
           </Link>
           <p>{t(locale, "ft.p")}</p>
-          <a
-            className="social"
-            href="https://instagram.com"
-            aria-label="Instagram"
-          >
-            <Icon name="i-insta" size={20} />
-          </a>
+          <div className="footer-account-links">
+            <a className="btn btn-primary btn-sm footer-panel-login" href="/login">
+              <Icon name="i-user" size={18} />
+              <span>{panelLogin[locale]}</span>
+            </a>
+            <a className="social" href="https://instagram.com" aria-label="Instagram">
+              <Icon name="i-insta" size={20} />
+            </a>
+          </div>
         </div>
 
         <div>

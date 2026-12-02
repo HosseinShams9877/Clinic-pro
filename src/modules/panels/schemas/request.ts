@@ -6,6 +6,9 @@ import { decideAction, scheduleReferralAction } from "@/modules/reception/servic
 import { shareAction, paymentsAction, loanDecideAction } from "@/modules/accounting/services/mutations";
 import { referralAction, loanCheckAction, loanApplyAction, surveyAction, rewardAction, mobileStartAction, mobileConfirmAction } from "@/modules/patient/services/mutations";
 import { staffRequestAction, lunchAction } from "@/modules/personnel/services/mutations";
+import { publishLabAction } from "@/modules/labs/services/publisher";
+import { adminActions } from "@/modules/admin/services/mutations";
+import { closeThreadAction, replyThreadAction } from "./threads";
 
 export const panelAction = z.discriminatedUnion("action", [
   bookAction, readMessageAction,
@@ -15,4 +18,5 @@ export const panelAction = z.discriminatedUnion("action", [
   shareAction, paymentsAction, loanDecideAction,
   referralAction, loanCheckAction, loanApplyAction, surveyAction, rewardAction, mobileStartAction, mobileConfirmAction,
   staffRequestAction, lunchAction,
+  publishLabAction, closeThreadAction, replyThreadAction, ...adminActions,
 ]);

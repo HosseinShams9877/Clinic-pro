@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="/site-demo/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>تنظیمات سایت اصلی | مرکز جراحی خیرخواه</title>
+<script>
+  if(new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window){
+    document.documentElement.classList.add('cms-embedded');
+  }else{
+    location.replace('/#admin/site');
+  }
+</script>
+<link rel="stylesheet" href="/site-demo/cms/admin.css">
+<script src="/site-demo/cms/demo-store.js" defer></script>
+<script src="/site-demo/cms/admin.js" defer></script>
+</head>
+<body>
+<header class="top"><strong>مرکز جراحی خیرخواه</strong><div><a href="/#">پنل‌ها</a><a href="/site-demo/index.html" target="_blank" rel="noopener">سایت آزمایشی</a><span id="actor"></span></div></header>
+<div class="layout">
+<aside class="side">
+  <h2>تنظیمات سایت اصلی</h2>
+  <nav aria-label="تنظیمات سایت اصلی">
+    <button type="button" data-kind="image"><span aria-hidden="true">▧</span> عکس‌ها</button>
+    <button type="button" data-kind="video"><span aria-hidden="true">▷</span> فیلم‌ها</button>
+    <button type="button" data-kind="text"><span aria-hidden="true">≡</span> متن‌ها</button>
+    <a class="account-nav" href="/#admin/account">حساب کاربری</a>
+    <a class="account-nav" href="/#admin/users">کاربران و دسترسی‌ها</a>
+    <a class="account-nav" href="/#admin/messages">درخواست‌ها و پیام‌ها</a>
+    <a class="account-nav" href="/#admin/shifts">شیفت‌بندی پرسنل</a>
+    <a class="account-nav" href="/#admin/loans">وام‌ها</a>
+    <a class="account-nav" href="/#admin/club">باشگاه مشتریان</a>
+  </nav>
+</aside>
+<main>
+  <div class="heading"><h1 id="heading">عکس‌ها</h1><p id="notice" role="status"></p></div>
+  <p class="demo-note">این نسخهٔ آزمایشی است. انتشار فقط در کپی سایت و در همین مرورگر دیده می‌شود.</p>
+  <div id="workspace" aria-busy="true"><p>در حال دریافت جایگاه‌های سایت…</p></div>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editor-title"></dialog>
+<dialog id="overlay" aria-labelledby="overlay-title"></dialog>
+</body>
+</html>

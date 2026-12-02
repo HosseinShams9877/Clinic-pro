@@ -5,8 +5,8 @@ import { readReception } from "../services/read";
 import { ReceptionWorkspace } from "./ReceptionWorkspace";
 
 export async function ReceptionPanel() {
-  await requirePanelAccess("reception");
-  const initialData = await readReception();
+  const actor = await requirePanelAccess("reception");
+  const initialData = await readReception(actor);
   return <main id="main" className="doctor-main" data-role="reception">
     <section className="doctor-shell office-shell reception-shell">
       <PanelHydration queryKey={panelKey("reception")} snapshot={initialData}><ReceptionWorkspace /></PanelHydration>

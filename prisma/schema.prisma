@@ -164,6 +164,7 @@ model SurgeryShare {
   status     String
   paidAmount BigInt @default(0)
   paidAt     DateTime?
+  dueDate    String?
   createdAt  DateTime @default(now())
   doctor     Doctor @relation(fields: [doctorId], references: [id])
   items      SurgeryShareItem[]
@@ -186,6 +187,7 @@ model Payment {
   method         String
   amount         BigInt
   date           String
+  scheduledFor   String?
   referenceNumber String?
   status         String @default("paid")
   share          SurgeryShare @relation(fields: [surgeryShareId], references: [id])
@@ -260,8 +262,10 @@ model PanelLoanCase {
   loanRequestId  String @id
   patientId      String @unique
   approvedAmount BigInt?
+  depositedAmount BigInt?
   depositedAt    String?
   depositReference String?
+  depositRecord String?
   loan            LoanRequest @relation(fields: [loanRequestId], references: [id], onDelete: Cascade)
   patient         PatientProfile @relation(fields: [patientId], references: [id])
 }
@@ -283,9 +287,18 @@ model LabResult {
   readyDate String?
   status    String
   filePath  String? @unique
+  publishedById String?
   patient   PatientProfile @relation(fields: [patientId], references: [id])
   file      PanelFile? @relation(fields: [filePath], references: [id])
   @@index([patientId, date])
+  @@index([publishedById, readyDate])
+}
+
+model PanelAdminRecord {
+  key       String   @id
+  data      Json
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
 }
 
 model Message {

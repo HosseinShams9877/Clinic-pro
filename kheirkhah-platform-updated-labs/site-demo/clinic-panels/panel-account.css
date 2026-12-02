@@ -1,0 +1,347 @@
+.clinic-account-page {display:grid;gap:16px;max-width:740px}
+.clinic-account-page h1,.clinic-account-card h2,.clinic-account-form h3 {margin:0}
+.clinic-account-card {border:1px solid #cdddef;border-radius:16px;background:#fff;padding:clamp(14px,3vw,24px)}
+.clinic-account-card dl {margin:12px 0 0}
+.clinic-account-card dl div {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e6eef7}
+.clinic-account-card dd {margin:0;font-weight:650}
+.clinic-account-card p,.clinic-account-form p {margin:6px 0;color:#3f5672}
+.clinic-account-form {display:grid;gap:12px}
+.clinic-account-form label {display:grid;gap:5px}
+.clinic-account-form input,.clinic-account-form select {font:inherit;color:inherit;width:100%;border:1px solid #adc3dd;background:#f8fbff;border-radius:8px;min-height:44px;padding:8px 12px}
+.clinic-account-form button {justify-self:start}
+.clinic-account-form [role="status"]:empty {display:none}
+
+.clinic-users {display:grid;gap:14px;min-width:0}
+.clinic-users>header,.clinic-user-tabs,.clinic-user-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clinic-users>header {justify-content:space-between}
+.clinic-users h1 {margin:0}
+.clinic-user-tabs button[aria-pressed=true],.clinic-role-list button[aria-pressed=true] {background:#f8e6bf;color:#18324e}
+.clinic-user-filters,.clinic-user-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.clinic-user-table {width:100%;border:1px solid #cdddef;border-collapse:separate;border-spacing:0;border-radius:12px;background:#fff;overflow:hidden}
+.clinic-user-table th,.clinic-user-table td {text-align:start;padding:10px;border-bottom:1px solid #e1ebf7}
+.clinic-user-table thead,.clinic-user-context,.clinic-permission-head {background:#e2eefc}
+.clinic-user-table small {display:block;margin-top:4px}
+.clinic-user-status {display:inline-block;padding:3px 8px;border-radius:8px;background:#fae8c4}
+.clinic-user-status[data-status=active] {background:#def4e5;color:#164e31}
+.clinic-user-status[data-status=inactive] {background:#fae1e3;color:#7c2538}
+.clinic-user-dialog.doctor-dialog {width:min(670px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflow:auto}
+.clinic-user-context {padding:8px 12px;border-radius:8px}
+.clinic-user-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+.clinic-user-dialog fieldset {border:1px solid #cdddef;border-radius:10px;padding:8px 12px}
+.clinic-user-dialog .clinic-doctor-check {display:flex;align-items:center;gap:8px}
+.clinic-user-dialog input[type=checkbox],.clinic-permission input[type=checkbox] {width:18px;height:18px;min-height:0;accent-color:#1760bc}
+.clinic-role-layout {display:grid;grid-template-columns:minmax(110px,185px) minmax(0,1fr);gap:14px}
+.clinic-role-list {display:grid;gap:6px;align-content:start}
+.clinic-permission-group {border-bottom:1px solid #dfe9f6;padding:8px 0}
+.clinic-permission-group summary {font-weight:700;cursor:pointer}
+.clinic-permission,.clinic-permission-head {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(35px,90px));gap:6px;align-items:center;padding:6px}
+.clinic-permission small {display:inline-block;margin-inline-start:5px;color:#664612}
+.clinic-permission small[hidden],.clinic-users [hidden],.clinic-user-dialog [hidden] {display:none!important}
+.clinic-role-layout .clinic-permission {grid-template-columns:minmax(0,1fr) 40px}
+@media(max-width:680px){
+  .clinic-user-filters,.clinic-user-fields {grid-template-columns:1fr}
+  .clinic-role-layout {grid-template-columns:1fr}
+  .clinic-role-list {display:flex;flex-wrap:wrap}
+  .clinic-user-table,.clinic-user-table tbody,.clinic-user-table tr {display:grid;gap:8px;border:0;background:transparent}
+  .clinic-user-table thead {display:none}
+  .clinic-user-table tr {border:1px solid #cdddef;border-radius:12px;padding:8px;background:#fff;gap:0}
+  .clinic-user-table td {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px;flex-wrap:wrap}
+  .clinic-user-table td::before {content:attr(data-label);font-weight:650}
+  .clinic-user-dialog.doctor-dialog {width:calc(100% - 12px);max-width:none}
+  .clinic-permission,.clinic-permission-head {grid-template-columns:minmax(0,1fr) 60px 60px 58px;font-size:.81rem}
+}
+
+.clinic-users [data-user-view] {display:grid;gap:16px;min-width:0}
+.clinic-user-filters {
+  grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:12px;
+  padding:12px 14px;
+  border:1px solid #d5e3f2;
+  border-radius:12px;
+  background:#f7faff;
+}
+.clinic-user-filters label {font-size:.875rem;font-weight:650}
+.clinic-user-filters input,.clinic-user-filters select {min-height:42px}
+.clinic-user-actions {gap:8px 10px}
+.clinic-user-actions button {font-size:.875rem}
+.clinic-user-dialog.doctor-dialog {background:#fff;padding:clamp(14px,3vw,24px)}
+.clinic-user-dialog>header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.clinic-user-dialog .clinic-user-context {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.clinic-user-context span {background:#fff;border-radius:6px;padding:2px 8px;font-size:.875rem}
+.clinic-user-dialog.doctor-dialog form {grid-template-columns:minmax(0,1fr);gap:14px}
+.clinic-permission-list {min-width:0;border:1px solid #d8e5f4;border-radius:10px;overflow:hidden}
+.clinic-permission-list .clinic-permission-head,
+.clinic-permission-list .clinic-permission {
+  grid-template-columns:minmax(0,1fr) repeat(2,minmax(72px,104px)) 68px;
+  padding:8px 12px;
+  min-height:42px;
+  font-size:.875rem;
+}
+.clinic-permission-head {font-weight:700}
+.clinic-permission-head span:not(:first-child) {text-align:center}
+.clinic-permission-list .clinic-permission-group {padding:0;border:0;border-top:1px solid #d8e5f4}
+.clinic-permission-list summary {padding:8px 12px;background:#f4f8fd;font-size:.875rem}
+.clinic-permission-list .clinic-permission + .clinic-permission {border-top:1px solid #edf2f8}
+.clinic-permission-list input[type=checkbox] {justify-self:center;margin:0;padding:0}
+.clinic-permission-list [data-inherit] {padding:4px;font-size:.75rem}
+.clinic-user-dialog .clinic-permission-form footer {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding-top:12px;border-top:1px solid #e1ebf7}
+.clinic-permission-form footer .solid {margin-inline-start:auto}
+@media(max-width:680px){
+  .clinic-user-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .clinic-user-filters label:first-child {grid-column:1/-1}
+  .clinic-permission-list .clinic-permission-head,
+  .clinic-permission-list .clinic-permission {grid-template-columns:minmax(0,1fr) 52px 52px 51px;padding:7px;gap:4px;font-size:.75rem}
+  .clinic-permission-list [data-inherit] {font-size:.7rem}
+}
+@media(max-width:380px){
+  .clinic-permission-form footer .solid {width:100%;margin-inline-start:0}
+}
+
+.clinic-thread-filters {grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}
+.clinic-thread-filters .persian-date {min-width:0}
+.clinic-thread-meta,.clinic-thread-events article header {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.clinic-thread-events {display:grid;gap:10px;margin:16px 0}
+.clinic-thread-events article {background:#e8f2ff;border-radius:12px;padding:10px 14px;max-width:min(90%,540px);width:fit-content}
+.clinic-thread-events article[data-side=recipient] {justify-self:end;background:#f0f3f8}
+.clinic-thread-events time {font-size:.8rem;color:#395471}
+.clinic-thread-events p {white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+.clinic-thread-dialog textarea {font:inherit;color:inherit;width:100%;border:1px solid #c4d8ee;border-radius:8px;padding:8px;resize:vertical}
+.clinic-thread-dialog input[type=radio] {width:17px;height:17px;min-height:0;accent-color:#1760bc}
+.clinic-thread-dialog fieldset small {display:block;margin-block-start:5px}
+.clinic-thread-dialog footer {display:flex;gap:8px;flex-wrap:wrap}
+[data-thread-notice]:empty {display:none}
+@media(max-width:680px){
+  .clinic-thread-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .clinic-thread-filters label:first-child {grid-column:auto}
+  .clinic-thread-events article {max-width:95%}
+}
+
+.clinic-recipient-picker {display:grid;gap:8px}
+.clinic-recipient-picker [data-picker-results],.clinic-shift-pick {display:grid;gap:5px;max-height:160px;overflow:auto}
+.clinic-recipient-picker [data-picker-results] button {text-align:start}
+.clinic-recipient-picker [data-selected] {color:#17487b}
+.clinic-recipient-picker [data-selected]:empty,[data-shift-notice]:empty {display:none}
+.clinic-shift-section {margin-block-end:14px}
+.clinic-shift-section>header,.clinic-shift-line,.clinic-shift-issues>div {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.clinic-shift-line,.clinic-shift-issues>div {padding:8px 0;border-bottom:1px solid #e1ebf7}
+.clinic-shift-line p {margin:3px 0}
+.clinic-shift-section .clinic-week-toolbar {justify-content:flex-start;margin-block-end:12px}
+.clinic-week-toolbar .solid {margin-inline-start:auto}
+.clinic-shift-scroll {overflow:auto}
+.clinic-shift-table {width:100%;min-width:685px;border-spacing:4px;text-align:center}
+.clinic-shift-table th,.clinic-shift-table td {padding:4px;border-radius:8px;background:#f2f7fd;vertical-align:top}
+.clinic-shift-table th small,.clinic-shift-cell small {display:block;font-size:.81rem}
+.clinic-shift-table .clinic-shift-cell {white-space:normal;width:100%;min-height:53px;padding:4px;background:#fff}
+.clinic-shift-table .clinic-shift-cell[data-type=morning] {background:#e5f2ff}
+.clinic-shift-table .clinic-shift-cell[data-type=evening] {background:#e3edf8}
+.clinic-shift-table .clinic-shift-cell[data-type=night] {background:#eeebff}
+.clinic-shift-table .clinic-shift-cell[data-type=rest] {background:#edf3ee}
+.clinic-shift-table .clinic-shift-override {font-size:.79rem;background:#fae8c4;margin-top:3px;padding:3px 5px}
+.clinic-thread-dialog .clinic-shift-issues {max-height:250px;overflow:auto}
+
+/* Weekly shift planner */
+.clinic-shift-shell {background:#e8f3ff}
+.clinic-shift-shell .clinic-users>header {padding:8px 8px 2px}
+.clinic-shift-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,285px);gap:14px;align-items:start}
+.clinic-shift-week {min-width:0}
+.clinic-shift-shell .clinic-shift-section {padding:12px;background:#f8fbff}
+.clinic-shift-groups details {background:#eaf4fe;border-radius:8px;margin-block:8px;padding:8px 10px}
+.clinic-shift-groups summary {cursor:pointer}
+.clinic-shift-groups summary span {float:left;padding:1px 8px;border-radius:14px;background:#d0e7f9;font-size:.81rem}
+.clinic-shift-groups details p {margin:6px 0;font-size:.875rem}
+.clinic-shift-groups .clinic-shift-create {width:100%;margin-block-start:5px;text-align:start;background:#dceeff}
+.clinic-shift-matrix {border-spacing:0;border-collapse:separate;overflow:hidden;border:1px solid #d5e5f4;border-radius:12px;min-width:650px}
+.clinic-shift-matrix th,.clinic-shift-matrix td {border-radius:0;border-inline-end:1px solid #e0ebf5;border-block-end:1px solid #e0ebf5;vertical-align:middle}
+.clinic-shift-matrix thead th {background:#c9e3fa;padding:8px 4px;white-space:nowrap}
+.clinic-shift-matrix tbody td {width:10%;height:50px;background:#fafcff}
+.clinic-shift-matrix .clinic-shift-group-name {background:#dceefc;min-width:66px}
+.clinic-shift-matrix small {font-weight:500;line-height:1.55}
+.clinic-shift-matrix .clinic-shift-override {width:100%;border:0;color:#563907}
+@media(max-width:1250px){
+  .clinic-shift-workspace {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .clinic-shift-shell .office-layout {grid-template-columns:minmax(0,1fr)}
+  .clinic-shift-shell .clinic-week-toolbar {gap:6px}
+}
+.clinic-shift-subtitle {margin:3px 0 0;color:#3f5672;font-size:.95rem}
+
+.clinic-shift-guide {margin:0 0 10px;color:#3f5672;font-size:.875rem}
+.clinic-shift-matrix tbody td {width:12%;height:72px;padding:6px;vertical-align:top}
+.clinic-shift-matrix .clinic-shift-cell[data-type=""] {border:1px dashed #9ab5d0;background:transparent;color:#48617c}
+.clinic-shift-matrix .clinic-shift-cell:hover {outline:1px solid #3475b5}
+.clinic-shift-matrix .clinic-shift-cell small {white-space:normal}
+
+.clinic-shift-day-picker {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.clinic-user-dialog .clinic-shift-day-picker .clinic-doctor-check {display:grid;grid-template-columns:18px minmax(0,1fr);align-content:start;background:#f2f7fd;border:1px solid #d5e5f4;border-radius:8px;padding:7px;column-gap:5px;row-gap:2px}
+.clinic-shift-day-picker .clinic-doctor-check:has(input:checked) {background:#dcecff;border-color:#76a4d6}
+.clinic-shift-day-picker small {grid-column:2;color:#435d79}
+.clinic-shift-matrix tbody td {height:auto;padding:5px}
+.clinic-shift-shell .clinic-shift-table .clinic-shift-cell {min-height:44px;border:0;border-radius:7px;font-size:.81rem;line-height:1.55}
+.clinic-shift-shell .clinic-shift-cell small {font-size:.77rem}
+.clinic-shift-shell .clinic-shift-matrix .clinic-shift-cell[data-type=""] {border:1px dashed #9ab5d0}
+.clinic-rotation-top,.clinic-rotation-tools {display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.clinic-shift-hours {min-width:540px}
+.clinic-hours-inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.clinic-user-dialog .clinic-hours-inputs input {padding:4px;font-size:.82rem;direction:ltr}
+.clinic-user-dialog:has(.clinic-shift-hours),.clinic-user-dialog:has(.clinic-rotation-table) {width:min(980px,calc(100% - 24px))}
+.clinic-user-dialog .clinic-rotation-table select {font-size:.85rem}
+@media(max-width:500px){
+  .clinic-shift-day-picker {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.clinic-rotation-flow {display:grid;gap:8px}
+.clinic-cycle-card {background:#f6faff;border:1px solid #d5e5f4;border-radius:10px;padding:10px}
+.clinic-cycle-row {display:grid;grid-template-columns:1fr minmax(100px,1fr) auto;gap:10px;align-items:end}
+.clinic-cycle-row small {display:block;color:#435d79}
+.clinic-cycle-card details {margin-top:8px}
+.clinic-cycle-card summary {cursor:pointer;color:#285d95}
+.clinic-cycle-days {display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:7px;margin-top:8px}
+.clinic-cycle-summary {background:#e5f0fc;color:#153657;border-radius:8px;padding:8px 12px}
+.clinic-user-dialog:has(.clinic-rotation-flow) {width:min(720px,calc(100% - 24px))}
+.clinic-rotation-order {list-style:none;padding:0;margin:0}
+.clinic-cycle-order-row {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.clinic-cycle-order-row strong,.clinic-cycle-order-row small {display:block}
+.clinic-cycle-order-row small {color:#435d79}
+.clinic-cycle-order-row button:disabled {opacity:.45}
+.clinic-user-dialog:has(.clinic-rotation-order) {width:min(485px,calc(100% - 24px))}
+.clinic-rotation-start .persian-date {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 10px;border:1px solid #d5e5f4;border-radius:8px;background:#f6faff}
+.clinic-rotation-start .persian-date-label {margin:0;font-weight:650}
+.clinic-rotation-start .persian-date-trigger {min-height:36px;width:auto;background:#fff}
+
+.clinic-shift-section .clinic-week-toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px 16px;
+  padding-block-end:12px;
+  border-bottom:1px solid #dfeaf4;
+}
+.clinic-week-nav,.clinic-week-actions {display:flex;align-items:center;gap:7px;min-width:0}
+.clinic-week-nav .persian-date {min-width:0}
+.clinic-week-nav .persian-date-label {display:none}
+.clinic-week-toolbar .clinic-week-nav>button {min-width:42px;width:42px;padding:0;font:inherit;font-size:1.35rem}
+.clinic-week-nav .persian-date-trigger {white-space:nowrap}
+.clinic-week-toolbar button {min-height:42px;font-size:.83rem;padding:6px 9px}
+.clinic-week-toolbar .solid {margin:0}
+.clinic-week-state {white-space:nowrap;border-radius:20px;padding:4px 8px;background:#faedce;color:#604715;font-size:.76rem}
+.clinic-week-state[data-published=true] {background:#e2f2eb;color:#235d48}
+@media(max-width:520px){
+  .clinic-week-nav {width:100%;justify-content:space-between}
+  .clinic-week-actions {width:100%;flex-wrap:wrap}
+  .clinic-week-toolbar .solid {margin-inline-start:auto}
+}
+.clinic-shift-groups .clinic-shift-delete {color:#963f42;border-color:#e7c6c7}
+
+.club-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px;align-items:end}
+.club-grid [hidden],.club-checklist[hidden] {display:none!important}
+.club-dialog.doctor-dialog {width:min(780px,calc(100% - 24px))}
+.club-dialog .clinic-account-form,.club-patient .clinic-account-form {gap:12px}
+.club-dialog form {display:grid;grid-template-columns:minmax(0,1fr)}
+.club-dialog footer {display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.club-dialog textarea {font:inherit;border:1px solid #d5e5f4;border-radius:8px;padding:8px}
+.club-steps {display:flex;list-style:none;padding:0;gap:6px;flex-wrap:wrap}
+.club-steps li {border-radius:8px;background:#eef4fc;padding:5px 8px;font-size:.81rem}
+.club-steps li[aria-current=step],.club-benefit,.club-balance {background:#fff2d6}
+.club-benefit {border:1px solid #ead8af;border-radius:10px;padding:9px}
+.club-benefit summary {cursor:pointer;font-weight:650}
+.club-benefit summary label,.club-checklist label,.club-type-grid label {display:flex;align-items:center;gap:7px}
+.club-dialog input[type=checkbox],.club-dialog input[type=radio] {width:auto;min-height:0}
+.club-type-grid,.club-checklist {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.club-type-grid label,.club-checklist label {border:1px solid #d6e5f3;border-radius:8px;padding:8px}
+.club-type-grid label:has(input:checked) {background:#e2eeff;border-color:#76a4d6}
+.club-message {white-space:pre-wrap;overflow-wrap:anywhere}
+.club-patient {display:grid;gap:12px}
+.club-patient .patient-card {margin:0}
+.club-balance strong {display:block;font-size:1.75rem}
+@media(max-width:520px){.club-steps li:not([aria-current=step]) {display:none}}
+.club-dialog .club-steps {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;text-align:center;margin:10px 0 22px}
+.club-dialog .club-steps li {display:grid;justify-items:center;gap:6px;background:none;border-radius:0;position:relative}
+.club-steps li span {background:#f3f6fa;border:1px solid #c9d6e5;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;z-index:1}
+.club-steps li:not(:last-child)::after {content:"";position:absolute;inset:19px 50% auto auto;width:100%;height:2px;background:#d9e3ee}
+.club-steps li[data-done] span {background:#0863cb;color:white;border-color:#0863cb}
+.club-steps li[aria-current=step] span {background:#ffdf9a;border-color:#ffdf9a;font-weight:700}
+.club-benefits {display:grid;gap:12px}
+.club-benefit-summary {display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:12px;padding:12px;background:#fff3dc}
+.club-benefit-summary label,.club-payment-options label {display:flex;align-items:center;gap:6px;font-weight:700}
+.club-benefit-summary p {margin:0;border-inline-start:1px solid #e3d3b3;padding-inline-start:12px}
+.club-full {grid-column:1/-1}
+.club-info {background:#e8f2fd;border:1px solid #d5e5f4;border-radius:8px;padding:10px}
+.club-payment-options {display:grid;gap:7px}
+.club-payment-options label {background:#f0f5fc;border:1px solid #d7e3ef;border-radius:8px;padding:10px}
+.club-payment-options label:has(input:checked) {background:#fff1d2;border-color:#ecd59f}
+.club-dialog [data-quote] strong {display:block;background:#dcecff;padding:8px;border-radius:8px}
+.club-patient .club-balance {background:#fff2d6}
+@media(max-width:520px){.club-dialog .club-steps li {font-size:.68rem}.club-benefit-summary {grid-template-columns:1fr auto}.club-benefit-summary p {grid-row:2;grid-column:1/-1;border:0;padding:0}}
+
+.club-storyboard {min-width:0;color:#102448}
+.club-storyboard-main {min-width:0}
+.club-section-tabs {margin-bottom:16px}
+.club-storyboard-main>[role=status]:empty {display:none}
+.club-screen {max-width:740px;margin:auto}
+.club-screen-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.club-screen-head h1,.club-screen h2 {margin:0}
+.club-screen-intro {margin:0 0 20px;color:#40546e}
+.club-screen .club-steps {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;text-align:center;margin:10px 0 26px}
+.club-screen .club-steps li {display:grid;justify-items:center;gap:6px;background:none;border-radius:0;position:relative}
+.club-screen .club-benefit-summary input {min-height:0;width:17px;accent-color:#0863cb}
+.club-screen .club-benefit-summary button {font-size:.78rem}
+.club-screen .clinic-account-form footer {display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.club-screen-wizard footer [data-club-action=back] {margin-inline-end:auto}
+.club-screen-discount .club-grid {grid-template-columns:repeat(6,minmax(0,1fr))}
+.club-screen-discount .club-grid>* {grid-column:span 3}
+.club-screen-discount .club-grid>:nth-child(-n+3) {grid-column:span 2}
+.club-screen-points .club-points-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+.club-points-fields>*:first-child {grid-column:1/-1}
+.club-rule-tabs {display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#edf3fb;border-radius:10px;padding:4px;margin-bottom:12px}
+.club-screen-rules form.clinic-account-card {background:transparent;border:0;padding:0}
+.club-screen-rules [data-example] {background:#fff0d0;border-radius:8px;padding:9px;font-weight:700}
+@media(max-width:680px){
+  .club-screen-discount .club-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .club-screen-discount .club-grid>*,
+  .club-screen-discount .club-grid>:nth-child(-n+3) {grid-column:auto}
+}
+
+.clinic-admin-shell .office-main {min-width:0}
+.clinic-admin-shell .clinic-user-table,
+.clinic-loan-table,
+.clinic-admin-shell .clinic-shift-table {table-layout:fixed;width:100%}
+.clinic-admin-shell table td,.clinic-admin-shell table th {overflow-wrap:anywhere}
+.clinic-table-empty td {text-align:center;padding:20px 8px;color:#49627e}
+.clinic-admin-shell .clinic-table-empty td::before {content:none}
+html:has(.clinic-admin-shell) {scrollbar-gutter:stable}
+.clinic-site-editor {display:block;width:100%;height:max(560px,calc(100dvh - 68px));border:0;border-radius:12px;background:#eef5fd}
+
+.club-screen-head .club-return {border-color:transparent;background:transparent}
+.club-screen-wizard .club-type-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.club-screen-wizard .club-checklist {grid-template-columns:repeat(2,minmax(0,1fr))}
+.club-screen .club-type-grid label,.club-screen .club-checklist label {
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:44px;
+  padding:8px 12px;background:#fff;cursor:pointer
+}
+.club-screen .clinic-account-form input:is([type=checkbox],[type=radio]) {
+  inline-size:18px;block-size:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:#0863cb
+}
+.club-screen .club-type-grid label:has(input:checked),.club-screen .club-checklist label:has(input:checked) {
+  background:#e7f1ff;border-color:#76a4d6
+}
+.club-screen-wizard [data-club-count] {margin:0;color:#40546e;font-size:.88rem}
+.club-screen-wizard footer [hidden],.club-screen-discount [role=alert]:empty {display:none}
+.club-screen-discount .club-grid {align-items:start}
+.club-screen-discount [aria-invalid=true] {outline:1px solid #b42b3c;outline-offset:1px}
+.club-screen-discount .clinic-account-form [role=alert] {margin:0;color:#a52336;font-size:.88rem}
+.club-screen-discount .persian-calendar-popup {width:min(100%,290px);box-sizing:border-box}
+.club-screen-discount .calendar-grid button {justify-self:stretch}
+@media(min-width:651px){
+  .club-screen-discount .persian-calendar-popup {position:relative;inset:auto}
+}
+@media(max-width:650px){
+  .club-screen-discount .persian-calendar-popup {width:min(290px,calc(100vw - 24px))}
+}
+@media(max-width:520px){
+  .club-screen-wizard .club-type-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:400px){
+  .club-screen-discount .club-grid {grid-template-columns:minmax(0,1fr)}
+}

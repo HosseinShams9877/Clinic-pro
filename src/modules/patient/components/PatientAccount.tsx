@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { PanelDialog } from "@/components/panel/PanelDialog";
 import { PanelFacts } from "@/components/panel/PanelFacts";
+import { PanelPassword } from "@/components/panel/PanelPassword";
 import { usePanelForm, type SubmitAction } from "@/components/panel/use-panel-form";
 import { faText, field } from "@/core/i18n/numbers";
 import type { PatientActionFor } from "../types";
@@ -35,6 +36,7 @@ export function PatientAccount({ data, submit }: {
       <bdi>{maskMobile(profile.phone)}</bdi><button type="button" onClick={() => setOpen(true)}>تغییر شماره همراه</button>
     </div></section>
     <p className="patient-account-status" role="status">{notice}</p>
+    <PanelPassword />
     <form action="/login/logout" method="post"><button type="submit">خروج از حساب</button></form>
     {open && <MobileChange submit={submit} current={profile.phone} close={() => setOpen(false)} onSaved={() => {
       setOpen(false); setNotice("شماره همراه جدید ذخیره شد.");

@@ -183,6 +183,10 @@ html[lang="ar"] body{line-height:1.85}
 /* All four public reference columns now have real destinations. */
 .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px}
 .foot-brand p{margin:18px 0;max-width:340px;line-height:1.9}
+.footer-account-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.footer .footer-panel-login{min-height:44px;color:var(--c-white)}
+.footer .footer-panel-login:hover{color:var(--c-white)}
+.footer .footer-panel-login:focus-visible{outline:2px solid var(--c-white);outline-offset:3px}
 /* style.css L340 styles `h4`; the app renders `h2` here instead so no
    heading level is skipped on any route (P2 a11y item 10), so the rule
    matches both ranks — identical computed style either way. */

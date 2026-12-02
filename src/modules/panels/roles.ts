@@ -5,6 +5,7 @@ export const panelTitles = {
   accounting: "پنل حسابداری",
   patient: "پنل بیمار",
   personnel: "پنل پرسنل",
+  admin: "پنل ادمین",
 } as const;
 
 export type PanelRole = keyof typeof panelTitles;

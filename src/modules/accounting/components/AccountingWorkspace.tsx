@@ -4,12 +4,13 @@ import { useState } from "react";
 import { PanelSignOut, usePanelSection } from "@/components/panel/PanelNav";
 import { PanelContent } from "@/components/panel/PanelContent";
 import { PanelSidebar } from "@/components/panel/PanelSidebar";
+import { PanelPassword } from "@/components/panel/PanelPassword";
 import { accountingSections } from "../content/navigation";
 import { useAccountingMutation, useAccountingPanel } from "../queries/panel";
 import type { AccountingAction } from "../types";
 import { AccountReview } from "./AccountReview";
 import { AccountingLedger } from "./AccountingLedger";
-import { LoanReview } from "./LoanReview";
+import { LoanReview } from "@/components/panel/LoanReview";
 
 const routes = ["#accounting", "#accounting/review", "#accounting/payables", "#accounting/history", "#accounting/loans"];
 
@@ -41,6 +42,7 @@ export function AccountingWorkspace() {
         {link("history")}
       </div>
       {link("loans")}
+      <PanelPassword />
       <PanelSignOut />
     </PanelSidebar>
     <PanelContent className="office-main" section={active}>

@@ -16,34 +16,33 @@ const pageSize = 10;
 
 export function SurgeryList({ rows }: { rows: SurgeryRecord[] }) {
   const [filters, setFilters] = useState(defaults);
-  const [applied, setApplied] = useState(defaults);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<SurgeryRecord>();
-  const [error, setError] = useState("");
+  const invalid = Boolean(filters.from && filters.to && filters.from > filters.to);
+  function updateFilters(next: typeof defaults) {
+    setFilters(next);
+    setPage(1);
+  }
   const completed = rows.filter((row) => row.completed);
   const types = [...new Set(completed.map((row) => row.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
-  const query = normalizedSearch(applied.q);
-  const matches = completed.filter((row) => normalizedSearch([row.name, row.code, row.id].join(" ")).includes(query) &&
-    (!applied.type || row.type === applied.type) && inRange(row.completed!, applied))
+  const query = normalizedSearch(filters.q);
+  const matches = completed.filter((row) => !invalid && normalizedSearch([row.name, row.code, row.id].join(" ")).includes(query) &&
+    (!filters.type || row.type === filters.type) && inRange(row.completed!, filters))
     .toSorted((a, b) => b.completed!.localeCompare(a.completed!) || a.id.localeCompare(b.id));
   const lastPage = Math.max(1, Math.ceil(matches.length / pageSize));
   const current = Math.min(page, lastPage);
   const start = (current - 1) * pageSize;
   return <>
     <section className="surgery-panel">
-      <form className="surgery-filters" onSubmit={(event) => {
-        event.preventDefault();
-        if (filters.from && filters.to && filters.from > filters.to) { setError("تاریخ شروع باید قبل از تاریخ پایان یا برابر آن باشد."); return; }
-        setApplied(filters); setPage(1); setError("");
-      }} onReset={() => { setFilters(defaults); setApplied(defaults); setPage(1); setError(""); }}>
+      <form className="surgery-filters" onSubmit={(event) => event.preventDefault()} onReset={() => updateFilters(defaults)}>
         <label>نام بیمار یا شناسه<input type="search" name="q" placeholder="مثلاً آرش یا SUR-101"
-          value={filters.q} onChange={(event) => setFilters({ ...filters, q: event.target.value })} /></label>
-        <label>نوع عمل<select value={filters.type} onChange={(event) => setFilters({ ...filters, type: event.target.value })}>
+          value={filters.q} onChange={(event) => updateFilters({ ...filters, q: event.target.value })} /></label>
+        <label>نوع عمل<select value={filters.type} onChange={(event) => updateFilters({ ...filters, type: event.target.value })}>
           <option value="">همه عمل‌ها</option>{types.map((type) => <option key={type}>{type}</option>)}
         </select></label>
-        <DateFilters range={filters} setRange={(range) => setFilters({ ...filters, ...range })} fromLabel="از تاریخ عمل" toLabel="تا تاریخ عمل" />
-        <div className="surgery-filter-actions"><button className="solid">اعمال فیلتر</button><button type="reset">پاک‌کردن</button></div>
-        <p className="doctor-error" role="alert">{error}</p>
+        <DateFilters range={filters} setRange={(range) => updateFilters({ ...filters, ...range })} fromLabel="از تاریخ عمل" toLabel="تا تاریخ عمل" />
+        <div className="surgery-filter-actions"><button type="reset">پاک‌کردن</button></div>
+        {invalid && <p className="doctor-error" role="alert">تاریخ شروع باید قبل از تاریخ پایان یا برابر آن باشد.</p>}
       </form>
     </section>
     <section className="surgery-panel surgery-results">

@@ -7,11 +7,13 @@ import { usePanelForm, type SubmitAction } from "@/components/panel/use-panel-fo
 import type { PatientActionFor } from "../types";
 import type { PatientPanelData } from "../types";
 import { rewards } from "../constants/rewards";
+import { dateShort } from "@/core/i18n/civil-date";
 
 const offers = [["visit", 100_000], ["lab", 150_000], ["dressing", 75_000], ["checkup", 125_000], ["consult", 175_000]] as const;
 
-export function PatientRewards({ points, rows, submit }: {
+export function PatientRewards({ points, rows, submit, rules, campaigns }: {
   points: number; rows: PatientPanelData["points"]; submit: SubmitAction<PatientActionFor<"reward">>;
+  rules: PatientPanelData["clubRules"]; campaigns: PatientPanelData["campaigns"];
 }) {
   const [notice, setNotice] = useState("");
   const form = usePanelForm(submit);
@@ -32,11 +34,15 @@ export function PatientRewards({ points, rows, submit }: {
         <div><h3>{rewards.join[1]}</h3><p>با ثبت‌نام در جشنواره، {faNumber(rewards.join[0])} امتیاز هدیه بگیرید.</p></div>
         <button type="button" disabled={joined || form.pending} onClick={() => redeem("join")}>{joined ? "شرکت کرده‌اید" : "شرکت در جشنواره"}</button>
       </article>
+      {campaigns.map((campaign) => <article className="rewards-campaign" key={campaign.id}>
+        <div><h3>{campaign.title}</h3><p>{campaign.summary}</p><p>{dateShort(campaign.from)} تا {dateShort(campaign.to)}</p></div>
+      </article>)}
     </section>
     <section className="rewards-section" id="patient-reward-offers" tabIndex={-1}>
       <h2>تبدیل امتیاز به تخفیف</h2>
       <div className="rewards-offers">{offers.map(([id, amount]) => {
-        const [delta, title] = rewards[id];
+        const [standard, title] = rewards[id];
+        const delta = id === "visit" ? -rules.discount : standard;
         const code = rows.find((row) => row.event === id)?.code;
         return <article className="rewards-offer" key={id}>
           <h3>{title}</h3><strong>{money(amount)}</strong><p>{faNumber(-delta)} امتیاز</p>
@@ -47,8 +53,8 @@ export function PatientRewards({ points, rows, submit }: {
       })}</div>
     </section>
     <section className="rewards-section"><h2>راه‌های کسب امتیاز</h2><ul className="rewards-list">
-      <li><a href="#patient">تکمیل نظرسنجی تجربه بیمار</a><strong>{rows.some((row) => row.event === "survey") ? "دریافت شد" : "۸۰ امتیاز"}</strong></li>
-      <li><a href="#patient-appointments">نوبت تأییدشده از پنل بیمار</a><strong>{rows.some((row) => row.event === "appointment") ? "دریافت شد" : "۵۰ امتیاز"}</strong></li>
+      <li><a href="#patient">تکمیل نظرسنجی تجربه بیمار</a><strong>{rows.some((row) => row.event === "survey") ? "دریافت شد" : faNumber(rules.survey) + " امتیاز"}</strong></li>
+      <li><a href="#patient-appointments">نوبت تأییدشده از پنل بیمار</a><strong>{rows.some((row) => row.event === "appointment") ? "دریافت شد" : faNumber(rules.visit) + " امتیاز"}</strong></li>
     </ul></section>
     <section className="rewards-section"><h2>تاریخچه امتیاز</h2><ul className="rewards-list">{rows.map((row) => <li key={row.event}>
       <span>{row.title}</span><strong className={row.points < 0 ? "spent" : undefined}>

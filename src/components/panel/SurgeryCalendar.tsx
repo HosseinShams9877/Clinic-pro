@@ -109,7 +109,7 @@ export function SurgeryCalendar({ rows, submitBook, submitDecision, doctors, typ
       <DecisionDialog key={active.kind} row={row} decision={active.kind} submit={submitDecision} close={close} saved={(date) => {
         if (date) setWeek(weekDifference(start, date));
         setNotice(active.kind === "rejected" ? "رد نوبت و دلیل آن ثبت شد." :
-          active.kind === "confirmed" ? "نوبت تأیید شد." : "انجام جراحی ثبت شد.");
+          active.kind === "confirmed" ? "نوبت تأیید شد." : "انجام جراحی ثبت شد و برای حسابداری در دسترس است.");
         close();
       }} />}
   </>;

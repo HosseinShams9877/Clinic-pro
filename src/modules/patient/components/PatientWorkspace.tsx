@@ -6,6 +6,7 @@ import { PanelNav, usePanelSection } from "@/components/panel/PanelNav";
 import { PanelContent } from "@/components/panel/PanelContent";
 import { PanelIcon } from "@/components/panel/PanelIcon";
 import { MessageBody, MessageInbox, UnreadDot } from "@/components/panel/MessageInbox";
+import { ThreadBody } from "@/components/panel/ThreadBody";
 import { dateShort } from "@/core/i18n/civil-date";
 import type { PanelMessage } from "@/modules/panels/types/records";
 import { patientLinks } from "../content/navigation";
@@ -36,6 +37,7 @@ export function PatientWorkspace() {
   const message = data.messages.find((row) => section === "#patient-messages/" + row.id);
   const latest = data.messages.find((row) => !row.read) ?? data.messages[0];
   useEffect(() => {
+    if (!message || message.read) { mark.current = ""; return; }
     if (message && !message.read && mark.current !== message.id) {
       mark.current = message.id;
       mutate({ payload: { action: "readMessage", id: message.id } });
@@ -56,11 +58,11 @@ export function PatientWorkspace() {
           <p>{!latest.read && <UnreadDot />}<strong>{latest.title}</strong> <time dateTime={latest.date}>{dateShort(latest.date)}</time></p>
           {messageLink(latest)}
         </div></section>}
-        <section className="patient-card patient-survey">
+        {!data.survey && <section className="patient-card patient-survey">
           <span className="patient-survey-icon"><PanelIcon name="chat" /></span>
           <div><h2>نظر شما به بهتر شدن خدمات کمک می‌کند</h2><p>تجربه‌تان از جراحی در مرکز خیرخواه را با ما در میان بگذارید.</p></div>
-          <button type="button" disabled={data.survey} onClick={() => setSurveyOpen(true)}>{data.survey ? "نظرسنجی ثبت شد" : "شرکت در نظرسنجی"}</button>
-        </section>
+          <button type="button" onClick={() => setSurveyOpen(true)}>شرکت در نظرسنجی</button>
+        </section>}
         {surveyNotice && <p className="patient-account-status" role="status">{surveyNotice}</p>}
         <PatientLabs labs={data.labs} dashboard />
       </>}
@@ -68,13 +70,17 @@ export function PatientWorkspace() {
       {active === "#patient-tests" && <PatientLabs labs={data.labs} activeId={section.split("/")[1]} />}
       {active === "#patient-messages" && <div className="patient-inbox-view">
         {message ? <article className="patient-card patient-message-detail">
-          <h2>{message.title}</h2><MessageBody message={message} back={<a className="patient-lab-back" href="#patient-messages">بازگشت به پیام‌ها</a>} />
+          <h2>{message.title}</h2>{message.thread ?
+            <ThreadBody key={message.id} id={message.id} state={message.thread} recipient={data.profile.displayName} reply={submit}
+              back={<a className="patient-lab-back" href="#patient-messages">بازگشت به پیام‌ها</a>} />
+            : <MessageBody message={message} back={<a className="patient-lab-back" href="#patient-messages">بازگشت به پیام‌ها</a>} />}
           {change.error && <p className="doctor-error" role="alert">{change.error.message}</p>}
         </article> : <MessageInbox messages={data.messages} action={messageLink} />}
       </div>}
       {active === "#patient-loans" && <PatientLoan data={data} submit={submit} onTitle={setLoanTitle} />}
       {active === "#patient-account" && <PatientAccount data={data} submit={submit} />}
-      {active === "#patient-rewards" && <PatientRewards points={data.profile.points} rows={data.points} submit={submit} />}
+      {active === "#patient-rewards" && <PatientRewards points={data.profile.points} rows={data.points} submit={submit}
+        rules={data.clubRules} campaigns={data.campaigns} />}
       {surveyOpen && <PatientSurvey submit={submit} close={() => setSurveyOpen(false)} saved={() => {
         setSurveyOpen(false);
         setSurveyNotice("نظر شما ثبت شد.");

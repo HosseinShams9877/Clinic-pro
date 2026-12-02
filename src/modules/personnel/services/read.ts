@@ -5,6 +5,14 @@ import { tehranDay } from "@/core/i18n/civil-date";
 import { storedRequestSchema } from "../schemas/stored-request";
 import { persianMonths as months } from "../constants/calendar";
 
+export async function readPersonnelRequestsForAdmin() {
+  const requests = await db.personnelRequest.findMany({ orderBy: { createdAt: "desc" }, take: 200,
+    select: { id: true, trackingCode: true, type: true, status: true, adminResponse: true, dataJson: true, createdAt: true,
+      personnel: { select: { user: { select: { displayName: true } } } } } });
+  return requests.map(({ personnel, createdAt, dataJson, ...row }) =>
+    ({ ...row, name: personnel.user.displayName, date: dayOf(createdAt), details: storedRequestSchema.parse(dataJson) }));
+}
+
 export async function readPersonnel(actor: PanelActor) {
   const personnelId = actor.personnelId!;
   const [profile, shifts, payslips, requests, messages, documents, circulars, lunch] = await Promise.all([

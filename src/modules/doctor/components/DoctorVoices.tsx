@@ -20,24 +20,23 @@ export function DoctorVoices({ voices, surgeries, submit }: {
   const [tab, setTab] = useState<"pending" | "archive">("pending");
   const [search, setSearch] = useState("");
   const { range, setRange, invalid } = useDateRange();
-  const [applied, setApplied] = useState({ search: "", range });
   const [selected, setSelected] = useState<VoiceRecord>();
   const [appointment, setAppointment] = useState<SurgeryRecord>();
   const [deleting, setDeleting] = useState<VoiceRecord>();
   const deletion = usePanelForm(submit);
   const linked = (voice: VoiceRecord) => surgeries.filter((row) => voice.links.includes(row.id));
-  const matches = voices.filter((voice) => Boolean(voice.resolved) === (tab === "archive") &&
-    normalizedSearch([voice.code, voice.id, ...linked(voice).flatMap((row) => [row.name, row.code])].join(" ")).includes(normalizedSearch(applied.search)) &&
-    inRange(tehranDay(new Date((tab === "archive" ? voice.resolved : voice.at) ?? voice.at)), applied.range));
+  const matches = voices.filter((voice) => !invalid && Boolean(voice.resolved) === (tab === "archive") &&
+    normalizedSearch([voice.code, voice.id, ...linked(voice).flatMap((row) => [row.name, row.code])].join(" ")).includes(normalizedSearch(search)) &&
+    inRange(tehranDay(new Date((tab === "archive" ? voice.resolved : voice.at) ?? voice.at)), range));
   return <section className="voice-panel">
     <PanelTabs tabs={[["pending", "در انتظار تعیین"], ["archive", "بایگانی"]]} value={tab} setValue={setTab}
       className="doctor-tabs voice-tabs" label="وضعیت ویس‌ها" solid={false} />
-    <form className="voice-filters" onSubmit={(event) => { event.preventDefault(); if (!invalid) setApplied({ search, range }); }}
-      onReset={() => { const cleared = { from: "", to: "" }; setSearch(""); setRange(cleared); setApplied({ search: "", range: cleared }); }}>
+    <form className="voice-filters" onSubmit={(event) => event.preventDefault()}
+      onReset={() => { setSearch(""); setRange({ from: "", to: "" }); }}>
       <label>جست‌وجوی ویس<input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
         placeholder="کد ویس یا نام بیمار" /></label>
       <DateFilters range={range} setRange={setRange} />
-      <div className="voice-filter-actions"><button className="solid">اعمال فیلتر</button><button type="reset">پاک‌کردن</button></div>
+      <div className="voice-filter-actions"><button type="reset">پاک‌کردن</button></div>
     </form>
     {invalid && <p className="doctor-error" role="alert">تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد.</p>}
     <div className="voice-results">

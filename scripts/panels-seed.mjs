@@ -3,9 +3,14 @@ import { hash } from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 
 const password = process.env.PANELS_SEED_PASSWORD;
+const adminPassword = process.env.PANELS_ADMIN_PASSWORD;
 if (!process.env.DATABASE_URL || !password ||
     Buffer.byteLength(password) < 12 || Buffer.byteLength(password) > 72) {
   throw new Error("Supply a SQLite DATABASE_URL and a PANELS_SEED_PASSWORD of 12–72 bytes.");
+}
+if (!adminPassword || Buffer.byteLength(adminPassword) < 16 || Buffer.byteLength(adminPassword) > 72 ||
+    adminPassword === password) {
+  throw new Error("Supply a distinct PANELS_ADMIN_PASSWORD of 16–72 bytes.");
 }
 const db = new PrismaClient();
 const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tehran" }).format(new Date());
@@ -26,6 +31,11 @@ async function user(username, role, displayName) {
 }
 
 try {
+  const existingAdmin = await db.user.findUnique({ where: { username: "admin" }, select: { role: true } });
+  if (existingAdmin && existingAdmin.role !== "admin") throw new Error("The admin username is already assigned to another role.");
+  if (!existingAdmin) await db.user.create({ data: {
+    username: "admin", role: "admin", displayName: "مدیر کلینیک", passwordHash: await hash(adminPassword, 12),
+  } });
   const doctor = await user("doctor", "doctor", "دکتر تبرایی");
   const secretary = await user("secretary", "secretary", "منشی مطب");
   await user("reception", "reception", "پذیرش");

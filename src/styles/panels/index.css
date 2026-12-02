@@ -1,5 +1,6 @@
 @reference "../globalCss/index.css";
 @import "./tokens.css" layer(base);
+@import "./admin.css";
 
 @layer components {
   .clinic-panel-body {
@@ -29,7 +30,7 @@
   .clinic-panel-body dialog { margin: auto; position: fixed; inset: 0; }
 
   .clinic-panel-body .doctor-main {
-    @apply h-dvh w-full m-0 p-0 overflow-hidden;
+    @apply h-dvh w-full max-w-none m-0 p-0 overflow-hidden;
     color: var(--panel-ink);
   }
 
@@ -38,7 +39,7 @@
   }
 
   .clinic-panel-body .doctor-shell {
-    @apply h-full min-w-0 p-0;
+    @apply h-full w-full min-w-0 max-w-none p-0;
     background: linear-gradient(140deg,var(--panel-frame-wash),var(--panel-frame-tint));
   }
 
@@ -1254,7 +1255,7 @@
   }
 
   .clinic-panel-body .panel-content {
-    @apply min-h-0 min-w-0 overflow-auto overscroll-contain;
+    @apply min-h-0 min-w-0 w-full max-w-none overflow-auto overscroll-contain;
     align-content: start;
     padding: clamp(10px,1.4vw,20px);
   }

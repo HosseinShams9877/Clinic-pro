@@ -1,4 +1,5 @@
 import { panelDb as db } from "@/modules/panels/services/db";
+import { getClubRules } from "@/modules/admin/services/records";
 import type { PanelActor } from "@/modules/panels/services/session";
 import type { PatientActionFor } from "../types";
 import { allow, award, code, mobileTest, need, upload } from "@/modules/panels/services/shared-workflow";
@@ -32,18 +33,20 @@ export async function loanApply(actor: PanelActor, action: PatientActionFor<"loa
 
 export async function survey(actor: PanelActor, action: PatientActionFor<"survey">) {
   allow(actor, "patient");
+  const rules = await getClubRules();
   await db.$transaction(async (tx) => {
     await tx.survey.create({ data: {
       patientId: actor.patientId!, answers: { ...action.answers, comment: action.comment ?? "" },
     } });
-    await award(tx, actor.patientId!, "survey", 80, "تکمیل نظرسنجی تجربه بیمار");
+    if (rules.survey) await award(tx, actor.patientId!, "survey", rules.survey, "تکمیل نظرسنجی تجربه بیمار");
   }, { isolationLevel: "Serializable" });
   return;
 }
 
 export async function reward(actor: PanelActor, action: PatientActionFor<"reward">) {
   allow(actor, "patient");
-  const [delta, reason] = rewards[action.id];
+  const [standard, reason] = rewards[action.id];
+  const delta = action.id === "visit" ? -(await getClubRules()).discount : standard;
   await db.$transaction((tx) => award(tx, actor.patientId!, action.id, delta, reason, delta < 0 ? code("KH-") : undefined),
     { isolationLevel: "Serializable" });
   return;

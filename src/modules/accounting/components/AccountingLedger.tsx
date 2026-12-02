@@ -1,6 +1,5 @@
 "use client";
 
-// Ledger filters and payment detail dialogs hydrate independently of the server reads.
 import { useState } from "react";
 import { dateNumeric, tehranDay } from "@/core/i18n/civil-date";
 import { faNumber, money, normalizedSearch } from "@/core/i18n/numbers";
@@ -8,114 +7,137 @@ import { PanelTable } from "@/components/panel/PanelTable";
 import { PanelDialog } from "@/components/panel/PanelDialog";
 import { PanelFacts } from "@/components/panel/PanelFacts";
 import { PanelTabs } from "@/components/panel/PanelFilters";
+import { PersianDateField } from "@/components/panel/PersianDateField";
 import { usePanelForm, type SubmitAction } from "@/components/panel/use-panel-form";
 import type { AccountingActionFor } from "../types";
 import type { ShareRecord } from "@/modules/panels/types/records";
-import { balance, existingPayments, newPayment, paymentsFromDrafts, scheduled, surgeryPeriod } from "../lib/ledger";
+import { balance, existingPayments, newPayment, outstandingPayments, paidHistory, paymentReference, paymentsFromDrafts,
+  surgeryPeriod, unallocated, type PaymentRow } from "../lib/ledger";
 import { paymentsAction } from "../schemas/actions";
 import { PaymentFields } from "./PaymentSchedule";
-import { PaymentHistoryDialog } from "./PaymentHistoryDialog";
 
+type Submit = SubmitAction<AccountingActionFor<"payments">>;
+const statuses = { overdue: "از سررسید گذشته", today: "سررسید امروز", upcoming: "در انتظار سررسید", paid: "پرداخت‌شده" } as const;
+function classify(date: string, status: string, today: string): keyof typeof statuses {
+  if (status === "paid") return "paid";
+  return !date || date > today ? "upcoming" : date === today ? "today" : "overdue";
+}
+
+type DialogChoice = { shareId: string; kind: "flow" | "payment"; paymentId?: string; fromFlow?: boolean };
 export function AccountingLedger({ shares, search, history, submit }: {
-  shares: ShareRecord[]; search: string; history: boolean; submit: SubmitAction<AccountingActionFor<"payments">>;
+  shares: ShareRecord[]; search: string; history: boolean; submit: Submit;
 }) {
-  const [doctor, setDoctor] = useState("");
-  const [active, setActive] = useState<"settled" | "open">("settled");
-  const [detailId, setDetailId] = useState<string>();
+  const [tab, setTab] = useState<"upcoming" | "overdue">("upcoming");
+  const [selection, setSelection] = useState<DialogChoice>();
   const [notice, setNotice] = useState("");
-  const visible = shares.filter((share) => normalizedSearch(share.doctor).includes(normalizedSearch(search)) &&
-    (history ? (balance(share) === 0) === (active === "settled") : balance(share) > 0));
-  const names = [...new Set(visible.map((share) => share.doctor))];
-  const detail = shares.find((share) => share.id === detailId);
-  const filtered = shares.filter((share) => share.doctor === doctor);
+  const visible = shares.filter((share) => normalizedSearch(share.doctor).includes(normalizedSearch(search)));
+  const today = tehranDay();
+  const dueRows = visible.filter((share) => balance(share) > 0).map((share) => ({
+    share, entries: outstandingPayments(share).filter((row) => (row.date && row.date < today ? "overdue" : "upcoming") === tab),
+  })).filter(({ entries }) => entries.length);
+  const paid = history ? paidHistory(visible, { from: "", to: "" }) : [];
+  const detail = shares.find((share) => share.id === selection?.shareId);
+  function open(shareId: string, kind: DialogChoice["kind"], paymentId?: string, fromFlow = false) {
+    setSelection({ shareId, kind, paymentId, fromFlow });
+  }
+  function closePayment() {
+    if (selection?.fromFlow && detail) open(detail.id, "flow");
+    else setSelection(undefined);
+  }
   return <div className="accounting-work">
     <p className="accounting-message" role="status">{notice}</p>
-    {history ? <>
-      <PanelTabs tabs={[["settled", "پرداخت‌های تکمیل‌شده"], ["open", "حساب‌های دارای مانده"]]}
-        value={active} setValue={setActive} className="office-voice-tabs accounting-history-tabs" label="وضعیت حساب" />
-      {visible.length ? <PanelTable headings={["پزشک", "تاریخ یا بازه عمل", "تعداد عمل", "جمع سهم", "پرداخت‌شده", "مانده", "عملیات"]}
-        rows={visible.map((share) => [
-          share.doctor, surgeryPeriod(share), faNumber(share.cases.length), money(share.total), money(share.paid), money(balance(share)),
-          <button key="history" type="button" onClick={() => setDoctor(share.doctor)}>گردش حساب</button>,
-        ])} /> : <p className="office-empty">حسابی مطابق فیلترها پیدا نشد.</p>}
-    </> : doctor ? <>
-      <header className="accounting-ledger-title"><h2>گردش حساب {doctor}</h2>
-        <button type="button" onClick={() => setDoctor("")}>بازگشت به فهرست</button></header>
-      {filtered.map((share) => <LedgerCard key={share.id} share={share} onOpen={() => {
-        setNotice("");
-        setDetailId(share.id);
-      }} />)}
-    </> : names.length ? <PanelTable headings={["پزشک", "سهم تأییدشده", "پرداخت‌شده", "مانده قابل پرداخت", "وضعیت", "عملیات"]}
-      rows={names.map((name) => {
-        const entries = visible.filter((share) => share.doctor === name);
-        const totals = entries.reduce((acc, row) => ({ total: acc.total + row.total, paid: acc.paid + row.paid }), { total: 0, paid: 0 });
-        return [name, money(totals.total), money(totals.paid), money(totals.total - totals.paid),
-          <span key="status" className={"office-status " + (totals.paid ? "confirmed" : "waiting")}>
-            {totals.paid === totals.total ? "تسویه‌شده" : totals.paid ? "بخشی پرداخت‌شده" : "پرداخت‌نشده"}</span>,
-          <button key="open" type="button" onClick={() => setDoctor(name)}>گردش حساب</button>];
-      })} /> : <p className="office-empty">حسابی مطابق فیلترها پیدا نشد.</p>}
-    {history && doctor && <PaymentHistoryDialog key={doctor} doctor={doctor} shares={filtered} initial={active}
-      close={() => setDoctor("")} />}
-    {!history && detail && <PaymentDialog key={detail.id} share={detail} submit={submit} close={() => setDetailId(undefined)}
-      saved={() => { setDetailId(undefined); setNotice("اطلاعات پرداخت ثبت شد."); }} />}
+    {history ? paid.length ? <PanelTable headings={["تاریخ پرداخت", "پزشک", "مبلغ", "روش", "بابت سهم جراحی", "مرجع پرداخت"]}
+      rows={paid.map(({ payment, share }) => [dateNumeric(payment.date), share.doctor, money(payment.amount),
+        payment.method, surgeryPeriod(share), paymentReference(payment.method, payment.reference)])} />
+      : <p className="office-empty">پرداخت انجام‌شده‌ای برای نمایش وجود ندارد.</p> : <>
+      <PanelTabs tabs={[["upcoming", statuses.upcoming], ["overdue", statuses.overdue]]} value={tab} setValue={setTab}
+        className="office-voice-tabs accounting-history-tabs" label="سررسید حساب‌های پرداختنی" />
+      {dueRows.length ? <PanelTable headings={["پزشک", "حساب جراحی", "ماندهٔ این تب", "سررسید", "عملیات"]}
+        rows={dueRows.map(({ share, entries }) => [share.doctor, surgeryPeriod(share),
+          money(entries.reduce((sum, row) => sum + row.amount, 0)),
+          [...new Set(entries.map((row) => row.date))].sort().map((date) => date ? dateNumeric(date) : "تعیین نشده").join("، "),
+          <div key="actions" className="accounting-account-actions">
+            <button type="button" className="solid" onClick={() => open(share.id, "payment")}>ثبت پرداخت</button>
+            <button type="button" onClick={() => open(share.id, "flow")}>بررسی</button>
+          </div>])} /> : <p className="office-empty">{search ? "حسابی مطابق جست‌وجو پیدا نشد." : "در این وضعیت مانده‌ای وجود ندارد."}</p>}
+    </>}
+    {detail && selection?.kind === "flow" && <AccountFlow share={detail} today={today} close={() => setSelection(undefined)}
+      pay={(id) => open(detail.id, "payment", id, true)} />}
+    {detail && selection?.kind === "payment" && <PaymentDialog key={detail.id + (selection.paymentId ?? "")} share={detail}
+      paymentId={selection.paymentId} submit={submit} close={closePayment} saved={() => {
+        closePayment();
+        setNotice("پرداخت ثبت شد و در سوابق پرداخت قابل مشاهده است.");
+      }} />}
   </div>;
 }
 
-function SurgeryTable({ share }: { share: ShareRecord }) {
-  return <PanelTable headings={["بیمار", "نوع عمل", "تاریخ واقعی", ...(share.mode === "each" ? ["مبلغ سهم"] : [])]}
-    rows={share.cases.map((row) => [row.patient, row.type, dateNumeric(row.date),
-      ...(share.mode === "each" ? [row.amount ? money(row.amount) : "—"] : [])])} />;
-}
-
-function ShareFacts({ share, className }: { share: ShareRecord; className?: string }) {
-  return <PanelFacts className={className} items={[["کل سهم", money(share.total)], ["پرداخت‌شده", money(share.paid)],
-    ["مانده", money(balance(share))], ["مانده بدون برنامه", money(balance(share) - scheduled(share))]]} />;
-}
-
-function LedgerCard({ share, onOpen }: { share: ShareRecord; onOpen: () => void }) {
-  const first = share.cases[0]?.date;
-  const last = share.cases.at(-1)?.date;
-  return <article className="accounting-ledger-card">
-    <header><strong>{first === last ? "جمع یک روز" : "جمع چند روز"} · {dateNumeric(first)}{first !== last ? " تا " + dateNumeric(last) : ""}</strong>
-      <span>{faNumber(share.cases.length)} عمل</span></header>
-    <ShareFacts className="accounting-ledger-totals" share={share} />
-    <details><summary>عمل‌های مشمول</summary><SurgeryTable share={share} /></details>
-    {share.payments.map((row) => <div key={row.id} className={"accounting-ledger-payment " + (row.status === "paid" ? "confirmed" : "waiting")}>
-      <span>{row.status === "paid" ? "پرداخت قبلی" : "پرداخت برنامه‌ریزی‌شده"} · {row.method}</span>
-      <strong>{money(row.amount)}</strong><span>{dateNumeric(row.date)}</span></div>)}
-    <button type="button" className={balance(share) > 0 ? "solid" : undefined} onClick={onOpen}>{balance(share) > 0 ? "ثبت پرداخت" : "جزئیات پرداخت"}</button>
-  </article>;
-}
-
-function PaymentDialog({ share, submit, close, saved }: {
-  share: ShareRecord; submit: SubmitAction<AccountingActionFor<"payments">>; close: () => void; saved: () => void;
+function AccountFlow({ share, today, close, pay }: {
+  share: ShareRecord; today: string; close: () => void; pay: (id?: string) => void;
 }) {
+  const priority = Object.keys(statuses);
+  const rows = [...share.payments.filter((row) => row.status === "paid"), ...outstandingPayments(share)]
+    .map((row) => ({ ...row, kind: classify(row.date, row.status, today) }))
+    .sort((a, b) => priority.indexOf(a.kind) - priority.indexOf(b.kind) || a.date.localeCompare(b.date));
+  return <PanelDialog className="accounting-flow-dialog" title={"بررسی حساب · " + share.doctor} onClose={close}>
+    <div className="accounting-flow-period"><div><span>بازهٔ انجام جراحی</span><strong>{surgeryPeriod(share)}</strong></div>
+      <span>{faNumber(share.cases.length)} عمل</span></div>
+    <PanelFacts className="accounting-ledger-totals" items={[["کل سهم", money(share.total)], ["پرداخت‌شده", money(share.paid)], ["مانده", money(balance(share))]]} />
+    <PanelTable headings={["وضعیت", "روش پرداخت", "مبلغ (تومان)", "تاریخ پرداخت / سررسید", "مرجع پرداخت", "عملیات"]}
+      rows={rows.map((row) => [<span key="status" className="accounting-flow-status" data-status={row.kind}>{statuses[row.kind]}</span>,
+        row.method, faNumber(row.amount), row.date ? dateNumeric(row.date) : "تعیین نشده", paymentReference(row.method, row.reference),
+        row.kind === "paid" ? "—" : <button key="payment" className="solid" type="button" onClick={() => pay(row.id || undefined)}>پرداخت</button>])} />
+    <details><summary>عمل‌های مشمول همین حساب</summary>
+      <PanelTable headings={["کد عمل", "بیمار", "نوع عمل", "تاریخ عمل", ...(share.mode === "each" ? ["سهم پزشک"] : [])]}
+        rows={share.cases.map((row) => [<bdi key="code">{row.code}</bdi>, row.patient, row.type, dateNumeric(row.date),
+          ...(share.mode === "each" ? [money(row.amount ?? 0)] : [])])} /></details>
+  </PanelDialog>;
+}
+
+function PaymentDialog({ share, paymentId, submit, close, saved }: {
+  share: ShareRecord; paymentId?: string; submit: Submit; close: () => void; saved: () => void;
+}) {
+  const [choice, setChoice] = useState(paymentId ?? "");
   const [draft, setDraft] = useState({ ...newPayment(), date: tehranDay() });
+  const [paidDate, setPaidDate] = useState(tehranDay);
+  const [reference, setReference] = useState<string>();
   const form = usePanelForm(submit);
   const rows = existingPayments(share);
-  const available = balance(share) - scheduled(share);
-  const save = async (payments: typeof rows) => {
+  const planned = rows.filter((row) => row.status === "planned");
+  const selected = planned.find((row) => row.id === choice);
+  const available = unallocated(share);
+  async function save(payments: PaymentRow[]) {
     const parsed = paymentsAction.safeParse({ action: "payments", id: share.id, rows: payments });
     if (!parsed.success) { form.setError("مبلغ، تاریخ و شماره پیگیری پرداخت را بررسی کنید."); return; }
     if (await form.run(parsed.data)) saved();
-  };
-  return <PanelDialog className="accounting-payment-dialog" title={(balance(share) > 0 ? "ثبت پرداخت" : "جزئیات پرداخت") + " · " + share.doctor} onClose={close}>
-    <ShareFacts share={share} />
-    {!!rows.length && <PanelTable headings={["روش", "مبلغ", "تاریخ", "وضعیت", "شماره پیگیری / چک", "عملیات"]}
-      rows={rows.map((row) => [row.method, money(row.amount), dateNumeric(row.date), row.status === "paid" ? "پرداخت‌شده" : "برنامه‌ریزی‌شده",
-        row.reference || "—", row.status === "planned" ? <button key="complete" disabled={form.pending} type="button"
-          onClick={() => save(rows.map((payment) => payment.id === row.id ? { ...payment, status: "paid", paidDate: tehranDay() } : payment))}>
-          ثبت پرداخت</button> : "—"])} />}
-    <p className="doctor-error" role="alert">{form.error}</p>
-    {available > 0 && <form onSubmit={(event) => {
+  }
+  return <PanelDialog className="accounting-payment-dialog accounting-compact-payment" title={"ثبت پرداخت · " + share.doctor} onClose={close}>
+    <div className="accounting-flow-period"><div><span>حساب جراحی</span><strong>{surgeryPeriod(share)}</strong></div>
+      <div><span>مانده</span><strong>{money(balance(share))}</strong></div></div>
+    <form onSubmit={(event) => {
       event.preventDefault();
+      if (selected) {
+        void save(rows.map((row) => row.id === selected.id ? { ...row, status: "paid", paidDate, reference: reference ?? selected.reference } : row));
+        return;
+      }
       const next = paymentsFromDrafts([draft])[0]!;
       if (next.amount > available) { form.setError("مبلغ از ماندهٔ بدون برنامه بیشتر است."); return; }
       void save([...rows, next]);
     }}>
-      <PaymentFields row={draft} change={setDraft} />
-      <p>تخصیص به سهم {dateNumeric(share.date)} · {faNumber(share.cases.length)} عمل</p>
-      <footer><button type="button" onClick={close}>انصراف</button><button className="solid" disabled={form.pending}>تأیید پرداخت</button></footer>
-    </form>}
+      {!!planned.length && <label>ردیف پرداخت<select value={choice} required={!available} onChange={(event) => {
+        setChoice(event.target.value); setReference(undefined); setPaidDate(tehranDay()); form.setError("");
+      }}>
+        <option value="">{available ? "پرداخت از مانده بدون برنامه" : "انتخاب ردیف پرداخت"}</option>
+        {planned.map((row) => <option key={row.id} value={row.id}>{row.method} · {money(row.amount)} · {dateNumeric(row.date)}</option>)}
+      </select></label>}
+      {selected ? <>
+        <PanelFacts items={[[("مبلغ " + selected.method), money(selected.amount)], ["سررسید ثبت‌شده", dateNumeric(selected.date)]]} />
+        <PersianDateField name="actualDate" label="تاریخ انجام پرداخت" value={paidDate} onChange={setPaidDate} optional={false} />
+        <label>{selected.method === "چک" ? "شماره چک" : "شماره پیگیری حواله"}<input value={reference ?? selected.reference ?? ""}
+          maxLength={80} required={selected.method === "چک"} onChange={(event) => setReference(event.target.value)} /></label>
+      </> : !!available && <PaymentFields row={draft} change={setDraft} />}
+      <p className="doctor-error" role="alert">{form.error}</p>
+      <footer><button type="button" onClick={close}>بازگشت</button>
+        <button className="solid" disabled={form.pending || (!selected && !available)}>تأیید پرداخت</button></footer>
+    </form>
   </PanelDialog>;
 }

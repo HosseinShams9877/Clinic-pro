@@ -15,7 +15,6 @@ const share: ShareRecord = {
 
 function openPayment(submit: () => Promise<{ code?: string }>) {
   render(<AccountingLedger shares={[share]} search="" history={false} submit={submit} />);
-  fireEvent.click(screen.getByRole("button", { name: "گردش حساب" }));
   fireEvent.click(screen.getByRole("button", { name: "ثبت پرداخت" }));
   const dialog = within(screen.getByRole("dialog"));
   const amount = dialog.getByRole("textbox", { name: "مبلغ (تومان)" });
@@ -34,7 +33,7 @@ describe("ledger payment dialog", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await act(async () => finish({}));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("اطلاعات پرداخت ثبت شد.");
+    expect(screen.getByRole("status")).toHaveTextContent("پرداخت ثبت شد و در سوابق پرداخت قابل مشاهده است.");
   });
 
   it("keeps the dialog and draft available if the save fails", async () => {

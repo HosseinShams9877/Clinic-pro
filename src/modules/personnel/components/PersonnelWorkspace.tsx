@@ -6,6 +6,7 @@ import { PanelNav, usePanelSection } from "@/components/panel/PanelNav";
 import { PanelContent } from "@/components/panel/PanelContent";
 import { PanelDialog } from "@/components/panel/PanelDialog";
 import { MessageBody, MessageInbox, UnreadDot } from "@/components/panel/MessageInbox";
+import { ThreadBody } from "@/components/panel/ThreadBody";
 import type { PanelMessage } from "@/modules/panels/types/records";
 import type { PersonnelActionFor } from "../types";
 import { usePersonnelMutation, usePersonnelPanel } from "../queries/panel";
@@ -23,12 +24,13 @@ export function PersonnelWorkspace() {
   const mutation = usePersonnelMutation();
   const active = usePanelSection("#staff", personnelLinks.map((item) => item[2]));
   const [request, setRequest] = useState<PersonnelActionFor<"staffRequest">["type"]>();
-  const [message, setMessage] = useState<PanelMessage>();
+  const [messageId, setMessageId] = useState<string>();
+  const message = data.messages.find((row) => row.id === messageId);
   const latest = data.messages.find((row) => !row.read);
   const title = active === "#staff" ? "داشبورد پرسنل" : personnelLinks.find((item) => item[2] === active)?.[1];
   const submit = (payload: PersonnelAction, file?: File) => mutation.mutateAsync({ payload, file });
   const showMessage = (row: PanelMessage) => {
-    setMessage(row);
+    setMessageId(row.id);
     if (!row.read) mutation.mutate({ payload: { action: "readMessage", id: row.id } });
   };
   return <div className="office-layout">
@@ -55,8 +57,10 @@ export function PersonnelWorkspace() {
         {active === "#staff/lunch" && <StaffLunch selection={data.lunch} submit={submit} />}
       </div>
     </PanelContent>
-    {message && <PanelDialog title={message.title} className="staff-dialog" onClose={() => setMessage(undefined)}>
-      <MessageBody message={message} back={<button type="button" onClick={() => setMessage(undefined)}>بازگشت به پیام‌ها</button>} />
+    {message && <PanelDialog title={message.title} className="staff-dialog" onClose={() => setMessageId(undefined)}>
+      {message.thread ? <ThreadBody key={message.id} id={message.id} state={message.thread} recipient={data.profile.name} reply={submit}
+        back={<button type="button" onClick={() => setMessageId(undefined)}>بازگشت به پیام‌ها</button>} />
+        : <MessageBody message={message} back={<button type="button" onClick={() => setMessageId(undefined)}>بازگشت به پیام‌ها</button>} />}
       {mutation.error && <p className="doctor-error" role="alert">{mutation.error.message}</p>}
     </PanelDialog>}
     {request && <StaffRequestDialog key={request} initialType={request} fixed={active === "#staff/payroll" || active === "#staff/profile"}

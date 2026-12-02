@@ -269,4 +269,14 @@
   --panel-referral-upload-focus: #145db1;
   --panel-referral-upload-action-border: #cadff5;
   --panel-referral-upload-help-ink: #4a647e;
+  --panel-admin-selected: #f8e6bf;
+  --panel-admin-selected-ink: #18324e;
+  --panel-admin-line: #d2dfee;
+  --panel-admin-field-border: #adc3dd;
+  --panel-admin-field-surface: #f8fbff;
+  --panel-admin-muted: #3f5672;
+  --panel-admin-lab-surface: #f3f8fe;
+  --panel-admin-lab-border: #9cb8d6;
+  --panel-admin-cms-media: #eaf2fc;
+  --panel-admin-cms-path: #edf4ff;
 }

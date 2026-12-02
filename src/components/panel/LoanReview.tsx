@@ -12,11 +12,11 @@ import { PanelFacts } from "@/components/panel/PanelFacts";
 import { PanelMoneyInput } from "@/components/panel/PanelMoneyInput";
 import { PersianDateField } from "@/components/panel/PersianDateField";
 import { usePanelForm, type SubmitAction } from "@/components/panel/use-panel-form";
-import type { AccountingActionFor } from "../types";
+import type { AccountingActionFor } from "@/modules/accounting/types";
 import type { LoanRecord } from "@/modules/panels/types/records";
 import { nationalId } from "@/core/api/fields";
-import { loanLabels } from "../constants/payment";
-import { loanDecideAction } from "../schemas/actions";
+import { loanLabels } from "@/modules/accounting/constants/payment";
+import { loanDecideAction } from "@/modules/accounting/schemas/actions";
 
 type Tab = keyof typeof loanLabels;
 const labelFor = (status: string) => loanLabels[status as Tab] ?? status;
@@ -46,14 +46,17 @@ export function LoanReview({ rows, submit }: { rows: LoanRecord[]; submit: Submi
     <PanelTabs<Tab> tabs={(Object.keys(loanLabels) as Tab[]).map((key) => [key, <>{loanLabels[key]} <span>{faNumber(rows.filter((row) => row.status === key).length)}</span></>])}
       value={tab} setValue={setTab} className="loan-tabs" label="وضعیت درخواست" solid={false} />
     <form className="loan-filters" onSubmit={(event) => event.preventDefault()} onReset={() => { setSearch(""); dates.setRange(emptyRange); }}>
-      <label>جست‌وجوی درخواست<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-      <DateFilters range={dates.range} setRange={dates.setRange} /><button type="reset">پاک‌کردن فیلترها</button>
+      <label>جست‌وجوی درخواست<input type="search" placeholder="نام بیمار یا شناسه درخواست" value={search}
+        onChange={(event) => setSearch(event.target.value)} /></label>
+      <DateFilters range={dates.range} setRange={dates.setRange} fromLabel="از تاریخ درخواست" toLabel="تا تاریخ درخواست" />
+      <button type="reset">پاک‌کردن فیلترها</button>
     </form>
     {dates.invalid ? <p className="doctor-error" role="alert">تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد.</p> :
-      visible.length ? <PanelTable headings={["نام بیمار", "شناسه درخواست", "تاریخ درخواست", "مبلغ درخواستی (تومان)", "وضعیت", "جزئیات"]}
+      visible.length ? <PanelTable headings={["نام بیمار", "شناسه درخواست", "تاریخ درخواست", "مبلغ درخواستی (تومان)", "وضعیت", "عملیات"]}
         rows={visible.map((row) => [row.patient, <bdi key="id">{faText(row.id)}</bdi>, dateNumeric(row.date), row.amount ? faNumber(row.amount) : "—",
           <span key="status" className={"loan-chip " + row.status}>{labelFor(row.status)}</span>,
-          <button key="open" type="button" onClick={() => setSelectedId(row.id)}>جزئیات</button>])}
+          <div key="open" className="accounting-account-actions"><button type="button" onClick={() => setSelectedId(row.id)}>جزئیات</button>
+            {row.status === "approved" && <button className="solid" type="button" onClick={() => setSelectedId(row.id)}>ثبت واریز</button>}</div>])}
         /> : <p className="office-empty">درخواستی مطابق فیلترها پیدا نشد.</p>}
     {lookup && <PanelDialog title="نتیجه بررسی کد ملی" onClose={() => setLookup(undefined)}>
       <PanelFacts items={[["کد ملی", <bdi key="national">{faText(lookup.slice(0, 3))}••••{faText(lookup.slice(-3))}</bdi>],
@@ -87,17 +90,19 @@ function LoanDetails({ row, submit, onSaved, onClose }: {
       const parsed = loanDecideAction.safeParse({
         action: "loanDecide", id: row.dbId, status, amount: amount || undefined,
         date: field(data, "depositDate") || undefined, reference: toAsciiDigits(field(data, "reference")) || undefined,
+        record: field(data, "record") || undefined,
       });
-      if (!parsed.success || (status === "deposited" && amount !== row.approved)) {
+      if (!parsed.success || (status === "deposited" && (!amount || amount > (row.approved ?? 0)))) {
         form.setError("مبلغ و تاریخ و مرجع پرداخت را بررسی کنید."); return;
       }
       if (await form.run(parsed.data)) onSaved(parsed.data.status);
     }}>
-      <label>{row.status === "review" ? "مبلغ مصوب (تومان)" : "مبلغ واریز (تومان)"}
+      <label>{row.status === "review" ? "مبلغ مصوب (تومان)" : "مبلغ واقعی واریز (تومان)"}
         <PanelMoneyInput name="amount" initial={row.status === "review" ? row.amount : row.approved} /></label>
       {row.status === "approved" && <>
         <PersianDateField name="depositDate" label="تاریخ واریز" defaultValue={tehranDay()} optional={false} />
-        <label>مرجع بانکی<input name="reference" required maxLength={80} /></label><p>مقصد واریز: حساب کلینیک</p>
+        <label>مرجع بانکی<input name="reference" required maxLength={80} /></label>
+        <label>شماره پرونده بیمار (اختیاری)<input name="record" maxLength={80} /></label><p>مقصد واریز: حساب کلینیک</p>
       </>}
       <p className="doctor-error" role="alert">{form.error}</p>
       <footer>{row.status === "review" && <button name="decision" value="rejected" disabled={form.pending}>رد درخواست</button>}

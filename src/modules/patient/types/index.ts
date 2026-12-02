@@ -10,6 +10,7 @@ import type {
   mobileConfirmAction,
 } from "../schemas/actions";
 import type { ReadMessageAction } from "@/modules/panels/types/actions";
+import type { ReplyThreadAction } from "@/modules/panels/types/threads";
 
 export type PatientPanelData = Awaited<ReturnType<typeof readPatient>>;
 export type PatientAction =
@@ -21,5 +22,5 @@ export type PatientAction =
     | typeof rewardAction
     | typeof mobileStartAction
     | typeof mobileConfirmAction
-  > | ReadMessageAction;
+  > | ReadMessageAction | ReplyThreadAction;
 export type PatientActionFor<T extends PatientAction["action"]> = Extract<PatientAction, { action: T }>;

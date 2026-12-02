@@ -3,12 +3,13 @@ import type { PanelActor } from "@/modules/panels/services/session";
 import type { AccountingActionFor } from "../types";
 import { allow, need } from "@/modules/panels/services/shared-workflow";
 import { tehranDay } from "@/core/i18n/civil-date";
+import { hasPanelPermission } from "@/modules/admin/services/permissions";
 
 export { shareAction, paymentsAction, loanDecideAction } from "../schemas/actions";
 
 type PaymentInput = NonNullable<AccountingActionFor<"share">["payments"]>[number];
 const paymentData = (p: PaymentInput) => ({
-  method: p.method, amount: BigInt(p.amount), date: p.status === "paid" ? (p.paidDate ?? p.date) : p.date,
+  method: p.method, amount: BigInt(p.amount), date: p.method === "نقد" ? tehranDay() : p.status === "paid" ? (p.paidDate ?? p.date) : p.date,
   referenceNumber: p.reference || null, status: p.status,
 });
 
@@ -31,6 +32,7 @@ export async function share(actor: PanelActor, action: AccountingActionFor<"shar
     await tx.surgeryShare.create({ data: {
       surgeryId: first.id, doctorId: first.doctorId, amount: BigInt(action.total), paidAmount: BigInt(paid),
       paidAt: paid ? new Date() : null, status: paid === action.total ? "settled" : "balance",
+      dueDate: committed < action.total ? action.dueDate : null,
       items: { create: rows.map((row) => ({ surgeryId: row.id, amount: itemAmounts ? BigInt(itemAmounts[row.id]!) : null })) },
       payments: { create: action.payments.map(paymentData) },
     } });
@@ -53,14 +55,16 @@ export async function payments(actor: PanelActor, action: AccountingActionFor<"p
     let paid = 0n;
     for (const row of action.rows) {
       const previous = row.id ? originals.get(row.id) : undefined;
+      need(!row.id || previous, "ردیف پرداخت در دسترس نیست.", 409);
       const data = paymentData(row);
       const effective = previous ?? data;
       const settle = previous?.status === "planned" && row.status === "paid";
+      if (settle) need(row.method === previous.method && BigInt(row.amount) === previous.amount, "روش و مبلغ پرداخت برنامه‌ریزی‌شده قابل تغییر نیست.");
       committed += effective.amount;
       if (settle || effective.status === "paid") paid += effective.amount;
       if (!previous) await tx.payment.create({ data: { ...data, surgeryShareId: share.id } });
       else if (settle) await tx.payment.update({
-        where: { id: previous.id }, data: { status: "paid", date: data.date, referenceNumber: data.referenceNumber },
+        where: { id: previous.id }, data: { status: "paid", date: data.date, scheduledFor: previous.date, referenceNumber: data.referenceNumber },
       });
     }
     need(committed <= share.amount, "مبلغ پرداخت از مانده بیشتر است.");
@@ -73,14 +77,16 @@ export async function payments(actor: PanelActor, action: AccountingActionFor<"p
 }
 
 export async function loanDecide(actor: PanelActor, action: AccountingActionFor<"loanDecide">) {
-  allow(actor, "accounting");
+  allow(actor, "accounting", "admin");
+  if (actor.role === "admin") need(await hasPanelPermission(actor, "adminLoans"), "دسترسی مجاز نیست.", 403);
   await db.$transaction(async (tx) => {
     const existing = need(await tx.panelLoanCase.findUnique({
       where: { loanRequestId: action.id }, include: { loan: { select: { amount: true } } },
     }), "درخواست در دسترس نیست.", 404);
     if (action.status === "approved") need(action.amount &&
       (existing.loan.amount === 0n || BigInt(action.amount) <= existing.loan.amount), "مبلغ مصوب را بررسی کنید.");
-    if (action.status === "deposited") need(action.date && action.date <= tehranDay() && action.reference && existing.approvedAmount,
+    if (action.status === "deposited") need(action.date && action.date <= tehranDay() && action.reference && existing.approvedAmount &&
+      (!action.amount || BigInt(action.amount) <= existing.approvedAmount),
       "تاریخ و مرجع واریز را وارد کنید.");
     const change = await tx.loanRequest.updateMany({
       where: { id: existing.loanRequestId, status: action.status === "deposited" ? "approved" : "review" },
@@ -90,7 +96,9 @@ export async function loanDecide(actor: PanelActor, action: AccountingActionFor<
     await tx.panelLoanCase.update({ where: { loanRequestId: existing.loanRequestId },
       data: { approvedAmount: action.status === "approved" ? BigInt(action.amount!) : undefined,
         depositedAt: action.status === "deposited" ? action.date : undefined,
+        depositedAmount: action.status === "deposited" ? action.amount ? BigInt(action.amount) : existing.approvedAmount : undefined,
         depositReference: action.status === "deposited" ? action.reference : undefined,
+        depositRecord: action.status === "deposited" ? action.record || null : undefined,
       },
     });
   }, { isolationLevel: "Serializable" });

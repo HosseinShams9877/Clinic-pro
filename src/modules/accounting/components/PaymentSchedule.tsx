@@ -4,29 +4,33 @@
 import { useState } from "react";
 import { PanelMoneyInput } from "@/components/panel/PanelMoneyInput";
 import { PersianDateField } from "@/components/panel/PersianDateField";
+import { tehranDay } from "@/core/i18n/civil-date";
 import { money, parseAmount } from "@/core/i18n/numbers";
 import { paymentMethods } from "../constants/payment";
 import { makeChecks, newPayment, paymentsFromDrafts, totalPayments, type PaymentDraft } from "../lib/ledger";
 
 export function PaymentFields({ row, change }: { row: PaymentDraft; change: (row: PaymentDraft) => void }) {
   return <div className="accounting-payment-fields">
-    <label>وضعیت<select value={row.status} onChange={(event) => change({ ...row, status: event.target.value === "paid" ? "paid" : "planned" })}>
-      <option value="paid">پرداخت‌شده</option><option value="planned">برنامه‌ریزی‌شده</option>
-    </select></label>
     <label>روش پرداخت<select value={row.method} onChange={(event) => {
       const method = paymentMethods.find((value) => value === event.target.value);
-      if (method) change({ ...row, method });
+      if (method === "نقد") change({ ...row, method, status: "paid", date: tehranDay(), reference: "" });
+      else if (method) change({ ...row, method, reference: method === row.method ? row.reference : "" });
     }}>{paymentMethods.map((method) => <option key={method}>{method}</option>)}</select></label>
     <label>مبلغ (تومان)<PanelMoneyInput initial={parseAmount(row.amount)} onAmount={(amount) => change({ ...row, amount })} maxLength={22} /></label>
-    <PersianDateField name="paymentDate" label="تاریخ پرداخت یا سررسید" value={row.date}
-      onChange={(date) => change({ ...row, date })} optional={false} />
-    <label>شماره پیگیری / چک<input value={row.reference ?? ""} maxLength={80}
-      onChange={(event) => change({ ...row, reference: event.target.value })} /></label>
+    {row.method === "نقد" ? <span>امروز · پرداخت‌شده</span> : <>
+      <label>وضعیت<select value={row.status} onChange={(event) => change({ ...row, status: event.target.value === "paid" ? "paid" : "planned" })}>
+        <option value="paid">پرداخت‌شده</option><option value="planned">برنامه‌ریزی‌شده</option>
+      </select></label>
+      <PersianDateField name="paymentDate" label={row.method === "چک" && row.status === "planned" ? "سررسید چک" : "تاریخ پرداخت"}
+        value={row.date} onChange={(date) => change({ ...row, date })} optional={false} />
+      <label>{row.method === "چک" ? "شماره چک" : "شماره پیگیری حواله"}<input value={row.reference ?? ""} maxLength={80}
+        onChange={(event) => change({ ...row, reference: event.target.value })} /></label>
+    </>}
   </div>;
 }
 
-export function PaymentSchedule({ rows, total, setRows }: {
-  rows: PaymentDraft[]; total: number; setRows: (value: PaymentDraft[]) => void;
+export function PaymentSchedule({ rows, total, setRows, dueDate }: {
+  rows: PaymentDraft[]; total: number; setRows: (value: PaymentDraft[]) => void; dueDate: string;
 }) {
   const [count, setCount] = useState("3");
   const [gap, setGap] = useState("1");
@@ -38,6 +42,7 @@ export function PaymentSchedule({ rows, total, setRows }: {
   const paid = totalPayments(saved.filter((row) => row.status === "paid"));
   const planned = totalPayments(saved.filter((row) => row.status === "planned"));
   const available = total - paid - planned;
+  const covered = totalPayments(saved.filter((row) => row.status === "planned" && row.date)) + (dueDate ? Math.max(available, 0) : 0);
   const update = (id: string | undefined, next: PaymentDraft) => setRows(rows.map((row) => row.id === id ? next : row));
   return <fieldset className="accounting-terms"><legend>شرایط پرداخت</legend>
     {rows.map((row, index) => <div key={row.id} className="accounting-term-row">
@@ -64,8 +69,9 @@ export function PaymentSchedule({ rows, total, setRows }: {
       }}>تولید چک‌ها</button>
     </details>
     <div className="accounting-term-summary">
-      {([["پرداخت‌شده", paid], ["برنامه‌ریزی‌شده", planned], ["مانده قابل پرداخت", Math.max(total - paid, 0)],
-        ["مانده بدون برنامه", Math.max(available, 0)]] as const).map(([label, value]) => <span key={label}>{label} <strong>{money(value)}</strong></span>)}
+      {([["سهم پزشک", total], ["پرداخت‌شده", paid], ["برنامه‌ریزی‌شده", covered],
+        ["ماندهٔ بدون برنامه", Math.max(total - paid - covered, 0)]] as const).map(([label, value]) =>
+        <span key={label}>{label} <strong>{money(value)}</strong></span>)}
     </div>
   </fieldset>;
 }

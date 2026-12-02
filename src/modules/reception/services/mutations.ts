@@ -1,4 +1,5 @@
 import { panelDb as db } from "@/modules/panels/services/db";
+import { getClubRules } from "@/modules/admin/services/records";
 import type { PanelActor } from "@/modules/panels/services/session";
 import type { ReceptionActionFor } from "../types";
 import { allow, award, need } from "@/modules/panels/services/shared-workflow";
@@ -28,6 +29,7 @@ export async function decide(actor: PanelActor, action: ReceptionActionFor<"deci
 export async function scheduleReferral(actor: PanelActor, action: ReceptionActionFor<"scheduleReferral">) {
   allow(actor, "reception");
   need(action.date >= tehranDay(), "روز مراجعه را از امروز به بعد انتخاب کنید.");
+  const rules = await getClubRules();
   await db.$transaction(async (tx) => {
     const row = need(await tx.patientRequest.findFirst({ where: { id: action.id, status: "pending" },
       include: { patient: { select: { userId: true } } },
@@ -46,7 +48,7 @@ export async function scheduleReferral(actor: PanelActor, action: ReceptionActio
       action: "appointment", actionId: row.id,
     } });
     if (!await tx.pointTransaction.findUnique({ where: { patientId_eventKey: { patientId: row.patientId, eventKey: "appointment" } } })) {
-      await award(tx, row.patientId, "appointment", 50, "نوبت تأییدشده از پنل بیمار");
+      if (rules.visit) await award(tx, row.patientId, "appointment", rules.visit, "نوبت تأییدشده از پنل بیمار");
     }
   }, { isolationLevel: "Serializable" });
   return;

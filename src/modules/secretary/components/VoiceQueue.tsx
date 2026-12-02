@@ -3,7 +3,7 @@
 // The voice queue expands forms and applies archive filters without replacing DOM nodes.
 import { useEffect, useId, useRef, useState } from "react";
 import { dateNumeric, tehranDay, timestampTime } from "@/core/i18n/civil-date";
-import { faText, field } from "@/core/i18n/numbers";
+import { faText } from "@/core/i18n/numbers";
 import { AppointmentForm } from "@/components/panel/AppointmentForm";
 import { PanelFacts } from "@/components/panel/PanelFacts";
 import { PanelDialog } from "@/components/panel/PanelDialog";
@@ -23,36 +23,30 @@ export function VoiceQueue({ rows, voices, archive, showTabs, submit }: {
   rows: SurgeryRecord[]; voices: VoiceRecord[]; archive: boolean; showTabs: boolean; submit: SubmitAction<SecretaryAction>;
 }) {
   const [filters, setFilters] = useState(initialFilters);
-  const [error, setError] = useState("");
+  const invalid = (filters.sentTo && filters.sentFrom > filters.sentTo) ||
+    (filters.archivedTo && filters.archivedFrom > filters.archivedTo);
   const [playing, setPlaying] = useState("");
   const relevant = voices.filter((voice) => Boolean(voice.resolved) === archive);
   const linked = (voice: VoiceRecord) => rows.filter((row) => row.voiceId === voice.id);
-  const visible = relevant.filter((voice) => matchVoice(voice, linked(voice), filters));
+  const visible = invalid ? [] : relevant.filter((voice) => matchVoice(voice, linked(voice), filters));
+  const set = (field: keyof typeof initialFilters, value: string) => setFilters((current) => ({ ...current, [field]: value }));
   return <section className="office-board">
     <h2>ویس‌های پزشکان</h2>
     {showTabs && <div className="office-voice-tabs" role="navigation" aria-label="وضعیت ویس">
       <a href="#office/voices" aria-current={!archive ? "page" : undefined}>در انتظار تعیین</a>
       <a href="#office/voices/archive" aria-current={archive ? "page" : undefined}>بایگانی</a>
     </div>}
-    {archive && <form className="finance-filters office-archive-filters" onReset={() => { setFilters(initialFilters); setError(""); }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const next = { doctor: field(data, "doctor"), search: field(data, "search"),
-          sentFrom: field(data, "sentFrom"), sentTo: field(data, "sentTo"),
-          archivedFrom: field(data, "archivedFrom"), archivedTo: field(data, "archivedTo") };
-        if ((next.sentTo && next.sentFrom > next.sentTo) || (next.archivedTo && next.archivedFrom > next.archivedTo)) {
-          setError("تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد."); return;
-        }
-        setError(""); setFilters(next);
-      }}>
-      <label>پزشک<select name="doctor"><option value="">همه پزشکان</option>
+    {archive && <form className="finance-filters office-archive-filters" onReset={() => setFilters(initialFilters)}
+      onSubmit={(event) => event.preventDefault()}>
+      <label>پزشک<select value={filters.doctor} onChange={(event) => set("doctor", event.target.value)}><option value="">همه پزشکان</option>
         {[...new Set(relevant.map((voice) => voice.doctor))].map((name) => <option key={name}>{name}</option>)}</select></label>
-      <label>نام بیمار یا کد ویس<input type="search" name="search" /></label>
-      <PersianDateField name="sentFrom" label="از تاریخ ارسال" /><PersianDateField name="sentTo" label="تا تاریخ ارسال" />
-      <PersianDateField name="archivedFrom" label="از تاریخ بایگانی" /><PersianDateField name="archivedTo" label="تا تاریخ بایگانی" />
-      <button className="solid">اعمال فیلتر</button><button type="reset">پاک‌کردن فیلترها</button>
-      <p className="doctor-error" role="alert">{error}</p>
+      <label>نام بیمار یا کد ویس<input type="search" value={filters.search} onChange={(event) => set("search", event.target.value)} /></label>
+      <PersianDateField name="sentFrom" label="از تاریخ ارسال" value={filters.sentFrom} onChange={(value) => set("sentFrom", value)} />
+      <PersianDateField name="sentTo" label="تا تاریخ ارسال" value={filters.sentTo} onChange={(value) => set("sentTo", value)} />
+      <PersianDateField name="archivedFrom" label="از تاریخ بایگانی" value={filters.archivedFrom} onChange={(value) => set("archivedFrom", value)} />
+      <PersianDateField name="archivedTo" label="تا تاریخ بایگانی" value={filters.archivedTo} onChange={(value) => set("archivedTo", value)} />
+      <button type="reset">پاک‌کردن فیلترها</button>
+      {invalid && <p className="doctor-error" role="alert">تاریخ پایان باید برابر یا بعد از تاریخ شروع باشد.</p>}
     </form>}
     {!visible.length && <p className="office-empty">ویسی برای نمایش وجود ندارد.</p>}
     <div className="office-column-head" aria-hidden="true">
