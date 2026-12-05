@@ -23,7 +23,8 @@
     "db:push": "node --env-file-if-exists=.env scripts/panels-db.mjs push",
     "db:studio": "node --env-file-if-exists=.env scripts/panels-db.mjs studio",
     "panels:db:migrate": "node --env-file-if-exists=.env scripts/panels-db.mjs migrate",
-    "panels:seed": "node --env-file-if-exists=.env scripts/panels-seed.mjs"
+    "panels:seed": "node --env-file-if-exists=.env scripts/panels-seed.mjs",
+    "panels:seed:production": "node --env-file-if-exists=.env scripts/panels-seed-production.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -79,6 +79,7 @@ const PATHS = {
 
 /** The bank's shared envelope — anything else is a contract drift. */
 type Envelope = { status: number; success: boolean; result: unknown };
+type TransportOptions = { retryNetwork?: boolean };
 
 const trimSlashes = (url: string) => url.replace(/\/+$/, "");
 
@@ -134,14 +135,14 @@ export class JetPayClient {
     requestId: string;
     creditId: string;
     otp: string;
-  }) {
-    return purchaseResponseSchema.parse(await this.call(PATHS.purchase, "POST", input, { auth: true })).result;
+  }, options?: TransportOptions) {
+    return purchaseResponseSchema.parse(await this.call(PATHS.purchase, "POST", input, { ...options, auth: true })).result;
   }
 
   /** §1-9 final confirmation of a purchase. */
-  async confirm(referenceNumber: string) {
+  async confirm(referenceNumber: string, options?: TransportOptions) {
     return confirmResponseSchema.parse(
-      await this.call(PATHS.confirm, "POST", { referenceNumber }, { auth: true }),
+      await this.call(PATHS.confirm, "POST", { referenceNumber }, { ...options, auth: true }),
     ).result;
   }
 
@@ -182,7 +183,7 @@ export class JetPayClient {
     path: string,
     method: "GET" | "POST",
     body: unknown,
-    options: { auth: boolean },
+    options: TransportOptions & { auth: boolean },
   ): Promise<Envelope> {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
@@ -197,7 +198,7 @@ export class JetPayClient {
           signal: AbortSignal.timeout(BANK_TIMEOUT_MS),
         });
       } catch (cause) {
-        if (attempt === 0 && options.auth) {
+        if (attempt === 0 && options.auth && options.retryNetwork !== false) {
           this.invalidateToken();
           continue;
         }

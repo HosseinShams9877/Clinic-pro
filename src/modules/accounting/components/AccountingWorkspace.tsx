@@ -11,6 +11,7 @@ import type { AccountingAction } from "../types";
 import { AccountReview } from "./AccountReview";
 import { AccountingLedger } from "./AccountingLedger";
 import { LoanReview } from "@/components/panel/LoanReview";
+import { ClinicCreditPayments } from "@/modules/loan/components/ServiceCreditPayments";
 
 const routes = ["#accounting", "#accounting/review", "#accounting/payables", "#accounting/history", "#accounting/loans"];
 
@@ -56,6 +57,7 @@ export function AccountingWorkspace() {
           : active === "loans" ? <LoanReview rows={data.loans} submit={submit} />
           : <AccountingLedger key={active} shares={data.shares} search={search} history={active === "history"} submit={submit} />}
       </section>
+      {active === "loans" && <ClinicCreditPayments rows={data.creditPayments} accounting />}
     </PanelContent>
   </div>;
 }

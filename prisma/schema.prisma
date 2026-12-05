@@ -235,6 +235,7 @@ model PatientProfile {
   user        User @relation(fields: [userId], references: [id])
   requests    PatientRequest[]
   loanCase    PanelLoanCase?
+  creditPayments ServiceCreditPayment[]
   labs        LabResult[]
   survey      Survey?
   transactions PointTransaction[]
@@ -253,6 +254,7 @@ model PatientRequest {
   appointmentTime String?
   patient         PatientProfile @relation(fields: [patientId], references: [id])
   image           PanelFile @relation(fields: [imagePath], references: [id])
+  creditPayments  ServiceCreditPayment[]
   @@index([patientId, createdAt])
   @@index([status])
 }
@@ -268,6 +270,29 @@ model PanelLoanCase {
   depositRecord String?
   loan            LoanRequest @relation(fields: [loanRequestId], references: [id], onDelete: Cascade)
   patient         PatientProfile @relation(fields: [patientId], references: [id])
+}
+
+model ServiceCreditPayment {
+  id              String @id @default(cuid())
+  patientId       String
+  // Populated until the checkout reaches a terminal state.
+  activePatientId String? @unique
+  patientRequestId String?
+  bankRequestId   String @unique
+  referenceNumber String? @unique
+  status          String
+  credits         Json?
+  creditId        String?
+  creditName      String?
+  serviceName     String?
+  amount          BigInt?
+  otpRequestedAt  DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  patient         PatientProfile @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  patientRequest  PatientRequest? @relation(fields: [patientRequestId], references: [id], onDelete: SetNull)
+  @@index([patientId, status])
+  @@index([status, updatedAt])
 }
 
 model PatientMobileChallenge {

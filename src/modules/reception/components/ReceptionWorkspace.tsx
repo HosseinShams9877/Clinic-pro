@@ -7,6 +7,7 @@ import { PanelContent } from "@/components/panel/PanelContent";
 import { LabPublisher } from "@/components/panel/LabPublisher";
 import { SurgeryCalendar } from "@/components/panel/SurgeryCalendar";
 import { tehranDay } from "@/core/i18n/civil-date";
+import { ClinicCreditPayments } from "@/modules/loan/components/ServiceCreditPayments";
 import { receptionLinks } from "../content/navigation";
 import { useReceptionMutation, useReceptionPanel } from "../queries/panel";
 import type { ReceptionAction } from "../types";
@@ -33,6 +34,7 @@ export function ReceptionWorkspace() {
         : queues ? <ReferralQueue rows={data.referrals} submit={submit} /> : <SurgeryCalendar key={active}
         mode="reception" rows={data.surgeries} doctors={data.doctors} appointments={appointments}
         submitBook={submit} submitDecision={submit} quick={quick ? { date: tehranDay(), onClose: () => setQuick(false) } : undefined} />}
+      {queues && <ClinicCreditPayments rows={data.creditPayments} />}
     </PanelContent>
   </div>;
 }

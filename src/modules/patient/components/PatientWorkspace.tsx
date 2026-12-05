@@ -8,6 +8,7 @@ import { PanelIcon } from "@/components/panel/PanelIcon";
 import { MessageBody, MessageInbox, UnreadDot } from "@/components/panel/MessageInbox";
 import { ThreadBody } from "@/components/panel/ThreadBody";
 import { dateShort } from "@/core/i18n/civil-date";
+import { PatientBankCredit } from "@/modules/loan/components/PatientBankCredit";
 import type { PanelMessage } from "@/modules/panels/types/records";
 import { patientLinks } from "../content/navigation";
 import { usePatientMutation, usePatientPanel } from "../queries/panel";
@@ -77,7 +78,10 @@ export function PatientWorkspace() {
           {change.error && <p className="doctor-error" role="alert">{change.error.message}</p>}
         </article> : <MessageInbox messages={data.messages} action={messageLink} />}
       </div>}
-      {active === "#patient-loans" && <PatientLoan data={data} submit={submit} onTitle={setLoanTitle} />}
+      {active === "#patient-loans" && <>
+        <PatientBankCredit referrals={data.referrals} />
+        <PatientLoan data={data} submit={submit} onTitle={setLoanTitle} />
+      </>}
       {active === "#patient-account" && <PatientAccount data={data} submit={submit} />}
       {active === "#patient-rewards" && <PatientRewards points={data.profile.points} rows={data.points} submit={submit}
         rules={data.clubRules} campaigns={data.campaigns} />}

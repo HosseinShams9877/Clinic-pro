@@ -3602,6 +3602,34 @@
     @apply [border-radius:11px];
   }
 
+  .clinic-panel-body .patient-bank-credit,
+  .clinic-panel-body .clinic-credit-payments {
+    @apply grid min-w-0 [gap:12px];
+  }
+
+  .clinic-panel-body .patient-bank-credit > :is(button,p) {
+    justify-self: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .clinic-panel-body .patient-bank-credit select {
+    @apply w-full min-w-0 [min-height:42px] [padding:7px_9px] [border-radius:9px];
+    border: 1px solid var(--panel-field-border);
+    background: var(--panel-field-surface);
+    color: inherit;
+    font: inherit;
+  }
+
+  .clinic-panel-body .patient-bank-credit form p,
+  .clinic-panel-body .service-credit-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .clinic-panel-body .clinic-credit-payments {
+    margin-block-start: 12px;
+  }
+
   .clinic-panel-body .patient-loan-eligible {
     @apply grid;
     justify-items: center;
