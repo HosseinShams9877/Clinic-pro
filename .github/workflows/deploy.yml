@@ -49,9 +49,6 @@ jobs:
             echo "Prisma schema unchanged. Skipping db push."
           fi
 
-          echo "Cleaning Next.js build cache..."
-          rm -rf .next
-
           echo "Building application..."
           npm run build
 
