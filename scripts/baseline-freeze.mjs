@@ -69,8 +69,10 @@ export function discoverTestFiles(from = root) {
 }
 
 export function sha256File(rel, from = root) {
-  const buf = readFileSync(join(from, rel));
-  return createHash("sha256").update(buf).digest("hex");
+  // Line endings are normalised to LF so the hash is identical for a Windows
+  // (CRLF, core.autocrlf) checkout and the LF checkout CI and the server use.
+  const text = readFileSync(join(from, rel), "utf8").replace(/\r\n/g, "\n");
+  return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
 /**

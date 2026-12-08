@@ -15,3 +15,20 @@
 process.env.DATABASE_URL = process.env.DATABASE_URL ?? "file:./test.db";
 
 import "@testing-library/jest-dom/vitest";
+
+// Newer Node versions ship an experimental global `localStorage` that, without
+// --localstorage-file, shadows (or leaves undefined) the jsdom one. Provide a
+// plain in-memory Storage whenever the global is unusable so component tests
+// that persist client-side behave the same on every Node version.
+if (typeof globalThis.localStorage?.clear !== "function") {
+  const store = new Map<string, string>();
+  const memory = {
+    get length() { return store.size; },
+    clear: () => store.clear(),
+    getItem: (key: string) => store.get(String(key)) ?? null,
+    key: (index: number) => [...store.keys()][index] ?? null,
+    removeItem: (key: string) => { store.delete(String(key)); },
+    setItem: (key: string, value: string) => { store.set(String(key), String(value)); },
+  };
+  Object.defineProperty(globalThis, "localStorage", { value: memory, configurable: true, writable: true });
+}
