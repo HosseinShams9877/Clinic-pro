@@ -52,31 +52,31 @@
       "tests": 4
     },
     "src/app/international-patients/page.test.tsx": {
-      "sha256": "9f39ebff0b8c0d8fbf65991cc9e1237616baab811815b7135e82b01f2ea0a52d",
+      "sha256": "41973d93dabc54732ac42fc3adb5864fb3ee547625b9a988e484f321de01c4ec",
       "tests": 2
     },
     "src/app/loan/page.test.tsx": {
-      "sha256": "91d495144eb4e31c3ce96b7e2b790274f08d82cc5a6c56b1ff366c813e23923b",
+      "sha256": "617a81fee4de4500ef3f9e84cf198f11e87119c14e58854aeca765b69b71de1c",
       "tests": 6
     },
     "src/app/not-found.test.tsx": {
-      "sha256": "61a3048e000425e07b656feea4b2023ad7f8e939d75bc6653803cdff0f16bbf8",
+      "sha256": "22f11de6442cb2bbb81a1f62e192c0ddf8afd258c80405a28ec6f445e047a3fe",
       "tests": 4
     },
     "src/app/page.test.tsx": {
-      "sha256": "42ffa7fc9b34d74638c0606c3f89e1a338cdb8c67d3b5dc0e6d3684b3bf1c134",
+      "sha256": "cb7234641d52981d1f89419f31d805e88ca4dcbc7fc76ef8352eb75c01795a39",
       "tests": 9
     },
     "src/app/public-routes.test.tsx": {
-      "sha256": "fac095688a4293b10eec38a08a9e924e8e459d4ae91b7a8a5504cc18c4fb0834",
+      "sha256": "c0ab17b44aa4111caf3fc9df9962f9733be90a011b9b3360d539a1459a887cc2",
       "tests": 15
     },
     "src/app/services/[category]/page.test.tsx": {
-      "sha256": "86cf0730db9f0280e9076a0e34cbfa02b01fefbe674ee4fc6b76cb477dd8fc3c",
+      "sha256": "b67b3ea97bee4abd519dd4688bce8481a78271e7469ef8240b6bc725a0e3ba63",
       "tests": 6
     },
     "src/app/services/page.test.tsx": {
-      "sha256": "88c0177e01e4d743477336af86927388202004401a5cbaed7149b19ed2c1df35",
+      "sha256": "7c3bdb7a8028222723e0ff8acc0df760b758a4c928d874585b15ef34b12d3b8f",
       "tests": 5
     },
     "src/app/sitemap.test.ts": {
