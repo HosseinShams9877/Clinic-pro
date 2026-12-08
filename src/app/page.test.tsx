@@ -31,7 +31,7 @@ let mockedLocale: "fa" | "en" | "ar" | undefined;
 
 vi.mock("next/headers", () => ({
   cookies: () => ({ get: () => undefined }),
-  headers: () => ({ get: () => mockedLocale && `xx, ${mockedLocale};q=1` }),
+  headers: () => ({ get: (name: string) => (name === "x-locale" ? mockedLocale : null) }),
 }));
 
 const { default: HomePage } = await import("./page");

@@ -11,7 +11,7 @@ let mockedLocale: Locale = "fa";
 
 vi.mock("next/headers", () => ({
   cookies: () => ({ get: () => undefined }),
-  headers: () => ({ get: () => `xx, ${mockedLocale};q=1` }),
+  headers: () => ({ get: (name: string) => (name === "x-locale" ? mockedLocale : null) }),
 }));
 
 const { default: ServicesPage } = await import("./page");

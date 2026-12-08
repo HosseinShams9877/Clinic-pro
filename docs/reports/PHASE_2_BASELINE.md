@@ -528,3 +528,18 @@ The refreeze source run used the project's documented isolated SQLite test
 posture (`prisma/test.db`) with Node's experimental global web storage disabled
 so JSDOM owns `localStorage`: **357 passed / 0 failed**. The PostgreSQL schema
 and generated client were restored immediately after the run.
+
+## Refreeze — 2026-12-08, browser-language detection removed
+
+The site no longer reads the browser `Accept-Language` header on first visit; it
+defaults to Persian (`src/core/i18n/getLocale.ts`). Seven frozen render tests
+had simulated the locale through a mocked `Accept-Language` header
+(`xx, en;q=1`), which no longer selects a locale. They now supply the locale
+through the `x-locale` header, the supported resolution path. Only the mock
+setup changed; no assertion was weakened. Only these seven hashes were
+updated; file/test counts are unchanged.
+
+Files: `src/app/page.test.tsx`, `src/app/not-found.test.tsx`,
+`src/app/loan/page.test.tsx`, `src/app/public-routes.test.tsx`,
+`src/app/international-patients/page.test.tsx`,
+`src/app/services/page.test.tsx`, `src/app/services/[category]/page.test.tsx`.

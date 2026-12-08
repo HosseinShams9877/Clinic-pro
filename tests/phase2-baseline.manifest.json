@@ -1,7 +1,7 @@
 {
   "version": 1,
   "frozenAs": "Phase 3 regression baseline (Phase 2 item 14)",
-  "frozenAt": "2026-11-24",
+  "frozenAt": "2026-12-08",
   "suite": {
     "files": 50,
     "tests": 357
@@ -52,31 +52,31 @@
       "tests": 4
     },
     "src/app/international-patients/page.test.tsx": {
-      "sha256": "8be6e569ea22af7960ecd7017de4d36ce955aad35a4da605aa9a924df80a8f35",
+      "sha256": "9f39ebff0b8c0d8fbf65991cc9e1237616baab811815b7135e82b01f2ea0a52d",
       "tests": 2
     },
     "src/app/loan/page.test.tsx": {
-      "sha256": "061d9725a6aaccffa0e820e723390b97a1a5f41d21d9713efe1cbbdaae080af3",
+      "sha256": "91d495144eb4e31c3ce96b7e2b790274f08d82cc5a6c56b1ff366c813e23923b",
       "tests": 6
     },
     "src/app/not-found.test.tsx": {
-      "sha256": "a46a2407bf62e8e166acb459256c11d0340d82f9ac5a9182e37b55af9359d7c6",
+      "sha256": "61a3048e000425e07b656feea4b2023ad7f8e939d75bc6653803cdff0f16bbf8",
       "tests": 4
     },
     "src/app/page.test.tsx": {
-      "sha256": "c49692252e98eb914bf9421f60e3db0f4a6f0eaeffcca1e79dd66f550bad3e99",
+      "sha256": "42ffa7fc9b34d74638c0606c3f89e1a338cdb8c67d3b5dc0e6d3684b3bf1c134",
       "tests": 9
     },
     "src/app/public-routes.test.tsx": {
-      "sha256": "c507723774a4a7837b7b4d7762a1e5faca82ae50d06d5064dbd000046fb6e85a",
+      "sha256": "fac095688a4293b10eec38a08a9e924e8e459d4ae91b7a8a5504cc18c4fb0834",
       "tests": 15
     },
     "src/app/services/[category]/page.test.tsx": {
-      "sha256": "e07abfd89c3d81ffc73764c2db9d8de707722e90242b9cf7a4b8b52cbbd5957a",
+      "sha256": "86cf0730db9f0280e9076a0e34cbfa02b01fefbe674ee4fc6b76cb477dd8fc3c",
       "tests": 6
     },
     "src/app/services/page.test.tsx": {
-      "sha256": "e0c15468b48fca7ced896c9406eaa78ef374521d92ffb54fb4938e8101c39c75",
+      "sha256": "88c0177e01e4d743477336af86927388202004401a5cbaed7149b19ed2c1df35",
       "tests": 5
     },
     "src/app/sitemap.test.ts": {
