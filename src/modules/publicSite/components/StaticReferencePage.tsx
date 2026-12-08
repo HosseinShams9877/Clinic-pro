@@ -1,4 +1,5 @@
 import type { Locale } from "@/core/i18n/locales";
+import { applyTexts } from "@/modules/admin/services/public-content";
 import staticPages from "../content/static-pages.json";
 
 export type StaticReferencePageKey = keyof typeof staticPages;
@@ -11,12 +12,15 @@ export type StaticReferencePageKey = keyof typeof staticPages;
 export function StaticReferencePage({
   page,
   locale,
+  texts,
 }: {
   page: StaticReferencePageKey;
   locale: Locale;
+  /** Admin-published text replacements (original → published). */
+  texts?: Map<string, string>;
 }) {
   const source = staticPages[page];
-  const localized = source.faOnly ? source.fa : source[locale];
+  const localized = applyTexts(source.faOnly ? source.fa : source[locale], texts ?? new Map());
 
   return (
     <div className={`reference-static-page ${source.bodyClassName}`}>

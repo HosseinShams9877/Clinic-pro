@@ -1750,6 +1750,16 @@
     background: var(--panel-reception-close-button-surface);
   }
 
+  .clinic-panel-body .clinic-cms-dialog button.danger {
+    background: var(--panel-danger-action);
+    color: var(--c-white);
+    border-color: var(--panel-danger-action);
+  }
+
+  .clinic-panel-body .clinic-cms-dialog button.danger:hover {
+    background: var(--panel-danger-action-hover);
+  }
+
   .clinic-panel-body .reception-dialog button.reception-danger {
     background: var(--panel-danger-action);
     color: var(--c-white);

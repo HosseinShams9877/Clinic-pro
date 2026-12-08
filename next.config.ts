@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
     // origin keeps it inside CSP img-src 'self'.
     formats: ["image/avif", "image/webp"],
   },
+  async rewrites() {
+    // Admin-published replacement images: /img/* is resolved by a route handler
+    // that serves the published upload when one exists, else the bundled file.
+    return { beforeFiles: [
+      { source: "/img/:path*", destination: "/api/site-media/:path*" },
+      { source: "/uploads/cms/:path*", destination: "/api/site-uploads/:path*" },
+    ], afterFiles: [], fallback: [] };
+  },
   async redirects() {
     // Legacy reference URLs (services.html#gen, services.html?cat=gyn) → canonical
     // path-segment routes (approved Q2). `permanent: true` = 308 for the hash-less

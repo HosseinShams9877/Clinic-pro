@@ -43,6 +43,7 @@ import { JsonLd } from "@/components/shared/JsonLd";
 import { LiveStatus } from "@/components/shared/LiveStatus";
 import { LoanHomeSection } from "@/modules/loan/components/LoanHomeSection";
 import { statusFor } from "@/core/openHours";
+import { applyTexts, getPublishedContent } from "@/modules/admin/services/public-content";
 import doctorsSource from "@/modules/publicSite/content/doctors.json";
 import { internationalPatientsCopy } from "@/modules/publicSite/content/internationalPatients";
 import type { PublicDoctor } from "@/modules/publicSite/types";
@@ -182,6 +183,7 @@ const WHY_US: ReadonlyArray<{
 ];
 
 export default async function HomePage() {
+  const publishedTexts = (await getPublishedContent()).texts;
   const locale = await getLocale();
   const publicCopy = HOME_PUBLIC_COPY[locale];
   const internationalCopy = internationalPatientsCopy[locale].homeTeaser;
@@ -347,7 +349,7 @@ export default async function HomePage() {
           </a>
         </div>
         <div className="h-docs">
-          {FEATURED_DOCTORS.map((doctor) => {
+          {applyTexts(FEATURED_DOCTORS, publishedTexts).map((doctor) => {
             const href = `${ROUTES.doctors}/${doctor.id}`;
             return (
               <a className="hdoc" href={href} key={doctor.id}>

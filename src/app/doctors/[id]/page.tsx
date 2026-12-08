@@ -11,6 +11,7 @@ import { getLocale } from "@/core/i18n/getLocale";
 import type { Locale } from "@/core/i18n/locales";
 import doctorsSource from "@/modules/publicSite/content/doctors.json";
 import profilesSource from "@/modules/publicSite/content/doctor-profiles.json";
+import { applyTexts, getPublishedContent } from "@/modules/admin/services/public-content";
 import { DoctorReviews } from "@/modules/publicSite/components/DoctorReviews";
 import type { PublicDoctor, PublicDoctorProfile } from "@/modules/publicSite/types";
 import { routeMetadata } from "@/modules/seo/lib/metadata";
@@ -33,6 +34,8 @@ function profileFor(doctor: PublicDoctor): PublicDoctorProfile | undefined {
     creds: [],
   };
 }
+
+const VIDEO_TITLE = { fa: "فیلم معرفی پزشک", en: "Introduction video", ar: "فيديو تعريفي" } as const;
 
 const UI = {
   fa: {
@@ -157,13 +160,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function DoctorProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const doctor = doctors.find((item) => item.id === id);
-  const profile = doctor ? profileFor(doctor) : undefined;
+  const published = await getPublishedContent();
+  const doctor = applyTexts(doctors.find((item) => item.id === id), published.texts);
+  const profile = doctor ? applyTexts(profileFor(doctor), published.texts) : undefined;
   if (!doctor || !profile) notFound();
+  const videoSrc = published.videos.get(`doctor.${id}.video`);
 
   const locale = await getLocale();
   const ui = UI[locale];
-  const related = doctors.filter((item) => item.id !== id && item.cat === doctor.cat).slice(0, 5);
+  const related = applyTexts(doctors.filter((item) => item.id !== id && item.cat === doctor.cat).slice(0, 5), published.texts);
   const physicianJsonLd = {
     "@context": "https://schema.org",
     "@type": "Physician",
@@ -262,6 +267,17 @@ export default async function DoctorProfilePage({ params }: { params: Promise<{ 
               </blockquote>
             </div>
           </section>
+
+          {videoSrc ? (
+            <section className="pcard" id="video">
+              <h2 className="ph2">
+                <Icon name="i-play" />
+                <span>{VIDEO_TITLE[locale]}</span>
+              </h2>
+              <video src={videoSrc} controls playsInline preload="metadata" aria-label={doctor.name[locale]}
+                style={{ width: "100%", borderRadius: "inherit", display: "block" }} />
+            </section>
+          ) : null}
 
           {profile.services.length ? (
             <section className="pcard" id="services">

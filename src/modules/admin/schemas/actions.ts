@@ -40,6 +40,7 @@ export const cmsAction = z.object({
   action: z.literal("adminCms"), slot: id, mode: z.enum(["draft", "publish"]), base: z.number().int().nonnegative(),
   value: cmsValue, restored: z.number().int().nonnegative().optional(),
 });
+export const cmsDeleteAction = z.object({ action: z.literal("adminCmsDelete"), slot: id, seq: z.number().int().positive().optional() });
 export const campaignFields = z.object({
   title: text(100).min(1), summary: text(2000).min(1), from: date, to: date,
   kind: z.enum(["survey", "visit", "discount", "notice", "occasion", "custom"]), points: z.number().int().min(0).max(10_000),
@@ -58,5 +59,5 @@ export const adminLoanAction = z.object({ action: z.literal("adminLoan"), id,
   date: date.optional(), reference: text(80).optional(), record: text(80).optional() });
 
 export const adminActions = [userAction, permissionAction, assignmentAction, composeThreadAction, requestAction,
-  shiftAction, shiftGroupAction, shiftGroupDeleteAction, passwordAction, cmsAction, campaignAction, clubAudienceAction,
+  shiftAction, shiftGroupAction, shiftGroupDeleteAction, passwordAction, cmsAction, cmsDeleteAction, campaignAction, clubAudienceAction,
   clubRulesAction, adminLoanAction] as const;

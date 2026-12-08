@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   let payload: unknown;
   let file: File | undefined;
   try {
-    const body = await readBody(request, json ? 100_000 : 1_600_000);
+    const body = await readBody(request, json ? 100_000 : actor.role === "admin" ? 52_000_000 : 1_600_000);
     if (json) payload = await body.json();
     else {
       const form = await body.formData();

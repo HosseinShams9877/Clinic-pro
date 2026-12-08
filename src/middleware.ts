@@ -52,7 +52,7 @@ if (isLocale(queryValue)) requestHeaders.set("x-locale", queryValue);
 
 export const config = {
   /** Everything except static assets, Next internals, image optimizer, API. */
-  matcher: ["/((?!api|_next/static|_next/image|img|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|img|uploads|favicon.ico|robots.txt|sitemap.xml).*)"],
 };
 
 /** Kept handy for tooling that needs the full set; Locale type is in core/i18n. */

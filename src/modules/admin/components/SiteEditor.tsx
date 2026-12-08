@@ -17,14 +17,15 @@ const permission = { image: "cmsImage", video: "cmsVideo", text: "cmsText" } as 
 const langs = { fa: "فارسی", en: "انگلیسی", ar: "عربی" } as const;
 const pageSize = 12;
 const path = (slot: CatalogSlot) => [slot.page, slot.section, slot.label, slot.lang && langs[slot.lang]].filter(Boolean).join(" / ");
-const asset = (src: string) => src.startsWith("assets/img/") ? "/" + src.slice(7) : src.startsWith("/api/panels/files/") || src.startsWith("blob:") ? src : "";
+const asset = (src: string) => src.startsWith("assets/img/") ? "/" + src.slice(7) : src.startsWith("/uploads/cms/") ? "/api/panels/cms-media/" + src.slice("/uploads/cms/".length) :
+  src.startsWith("/api/panels/files/") || src.startsWith("blob:") ? src : "";
 const publishedValue = (slot: CatalogSlot, state?: Content) => state ? state.current.value : slot.initial;
 const priority = (slot: CatalogSlot) => slot.label === "بنر بالای صفحه" ? 0 : slot.label === "تصویر معرفی مرکز" ? 1 :
   slot.id === "doctor.kheirkhah.photo" ? 2 : 3;
 type Edit = { slot: CatalogSlot; stage?: Stage; value?: string };
 
 export function SiteEditor({ data, submit }: {
-  data: AdminPanelData; submit: SubmitAction<AdminActionFor<"adminCms">>;
+  data: AdminPanelData; submit: SubmitAction<AdminActionFor<"adminCms" | "adminCmsDelete">>;
 }) {
   const { data: catalog, error } = useAdminCatalog();
   const enabled = types.filter(([kind]) => data.access[permission[kind]]);
@@ -89,7 +90,7 @@ export function SiteEditor({ data, submit }: {
 
 function TextTree({ slots, byId, edit, submit, canPublish }: {
   slots: CatalogSlot[]; byId: Map<string, Content>; edit: (selection: Edit) => void;
-  submit: SubmitAction<AdminActionFor<"adminCms">>; canPublish: boolean;
+  submit: SubmitAction<AdminActionFor<"adminCms" | "adminCmsDelete">>; canPublish: boolean;
 }) {
   const [group, setGroup] = useState({ page: "درباره ما", section: "معرفی مرکز" });
   const [language, setLanguage] = useState<keyof typeof langs>("fa");
@@ -166,7 +167,7 @@ function Media({ kind, value, thumb = false }: { kind: Kind; value: CmsValue; th
 type Stage = "edit" | "preview" | "publish" | "history" | "exit";
 function SlotEditor({ slot, content, canPublish, submit, close, initialStage, initialValue }: {
   slot: CatalogSlot; content?: Content; canPublish: boolean;
-  submit: SubmitAction<AdminActionFor<"adminCms">>; close: () => void; initialStage?: Stage; initialValue?: string;
+  submit: SubmitAction<AdminActionFor<"adminCms" | "adminCmsDelete">>; close: () => void; initialStage?: Stage; initialValue?: string;
 }) {
   const [stage, setStage] = useState<Stage>(initialStage ?? "edit");
   const [value, setValue] = useState<CmsValue>(initialValue ?? (content?.draft ? content.draft.value : publishedValue(slot, content)));
@@ -176,6 +177,7 @@ function SlotEditor({ slot, content, canPublish, submit, close, initialStage, in
   const [mobile, setMobile] = useState(false);
   const [restore, setRestore] = useState<number>();
   const [notice, setNotice] = useState("");
+  const [removing, setRemoving] = useState<number | "draft">();
   const form = usePanelForm(submit);
   const published = publishedValue(slot, content);
   const valueWithFile = url ? { src: url, alt: typeof value === "object" && value ? value.alt : "" } : value;
@@ -199,6 +201,13 @@ function SlotEditor({ slot, content, canPublish, submit, close, initialStage, in
     setNotice("پیش‌نویس ذخیره شد.");
     setStage("edit");
     return true;
+  }
+  async function remove(target: number | "draft") {
+    const done = await form.run({ action: "adminCmsDelete", slot: slot.id, seq: target === "draft" ? undefined : target });
+    setRemoving(undefined);
+    if (!done) return;
+    setNotice(target === "draft" ? "پیش‌نویس و فایل آن حذف شد." : "این سابقه و فایل آن حذف شد.");
+    if (target === "draft") { setValue(publishedValue(slot, content)); setClean(JSON.stringify(publishedValue(slot, content))); setAttachment(undefined); }
   }
   function back() {
     setRestore(undefined);
@@ -232,6 +241,10 @@ function SlotEditor({ slot, content, canPublish, submit, close, initialStage, in
         <button type="button" disabled={form.pending} onClick={() => void save("draft")}>ذخیره پیش‌نویس</button>
         {canPublish && <button type="button" className="solid" onClick={() => open("publish")}>انتشار</button>}
         <button type="button" onClick={() => open("history")}>سابقه تغییرات</button>
+        {content?.draft && (removing === "draft"
+          ? <><button type="button" className="danger" disabled={form.pending} onClick={() => void remove("draft")}>تأیید حذف پیش‌نویس</button>
+            <button type="button" onClick={() => setRemoving(undefined)}>انصراف</button></>
+          : <button type="button" className="danger" onClick={() => setRemoving("draft")}>حذف پیش‌نویس</button>)}
       </div>
       <p role="status">{notice}</p>
     </>}
@@ -257,8 +270,14 @@ function SlotEditor({ slot, content, canPublish, submit, close, initialStage, in
         <div className="clinic-admin-actions">
           <button type="button" onClick={() => { setRestore(entry.seq); open("preview"); }}>پیش‌نمایش</button>
           {canPublish && entry.seq !== base && <button type="button" onClick={() => { setRestore(entry.seq); open("publish"); }}>بازگردانی</button>}
+          {entry.seq !== 0 && entry.seq !== base && (removing === entry.seq
+            ? <><button type="button" className="danger" disabled={form.pending} onClick={() => void remove(entry.seq)}>تأیید حذف</button>
+              <button type="button" onClick={() => setRemoving(undefined)}>انصراف</button></>
+            : <button type="button" className="danger" onClick={() => setRemoving(entry.seq)}>حذف</button>)}
+          {entry.seq !== 0 && entry.seq === base && <span>نسخهٔ منتشرشدهٔ فعلی (قابل حذف نیست)</span>}
         </div>
       </article>)}
+    {stage === "history" && notice && <p role="status">{notice}</p>}
     {stage === "exit" && <div className="clinic-admin-actions">
       <button type="button" onClick={back}>ادامه ویرایش</button>
       <button type="button" onClick={close}>خروج بدون ذخیره</button>

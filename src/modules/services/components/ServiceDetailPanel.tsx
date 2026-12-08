@@ -48,9 +48,11 @@ import { ServiceVideoButton } from "./ServiceVideoButton";
 export function ServiceDetailPanel({
   category,
   locale,
+  videoSrc,
 }: {
   category: LocalizedCategory;
   locale: Locale;
+  videoSrc?: string;
 }) {
   return (
     <section className="container sdetail" id="sDetail">
@@ -79,7 +81,7 @@ export function ServiceDetailPanel({
           </a>
         </div>
       </div>
-      <ServiceVideoButton category={category} locale={locale} />
+      <ServiceVideoButton category={category} locale={locale} videoSrc={videoSrc} />
     </section>
   );
 }

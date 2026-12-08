@@ -3,6 +3,9 @@ import Link from "next/link";
 
 import { Icon } from "@/components/shared/Icon";
 import { getLocale } from "@/core/i18n/getLocale";
+import { applyTexts, getPublishedContent } from "@/modules/admin/services/public-content";
+import doctorsSource from "@/modules/publicSite/content/doctors.json";
+import type { PublicDoctor } from "@/modules/publicSite/types";
 import { DoctorsDirectory } from "@/modules/publicSite/components/DoctorsDirectory";
 import { routeMetadata } from "@/modules/seo/lib/metadata";
 
@@ -91,7 +94,8 @@ export default async function DoctorsPage({
           </ul>
         </div>
       </section>
-      <DoctorsDirectory locale={locale} initialCategory={query.cat} initialQuery={query.q} />
+      <DoctorsDirectory locale={locale} initialCategory={query.cat} initialQuery={query.q}
+        doctors={applyTexts(doctorsSource.doctors as PublicDoctor[], (await getPublishedContent()).texts)} />
     </div>
   );
 }

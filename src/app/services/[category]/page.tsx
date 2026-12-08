@@ -26,6 +26,7 @@ import { getLocale } from "@/core/i18n/getLocale";
 import { t } from "@/modules/i18n/messages";
 import { Icon } from "@/components/shared/Icon";
 import { JsonLd } from "@/components/shared/JsonLd";
+import { applyTexts, getPublishedContent } from "@/modules/admin/services/public-content";
 import { ServiceDetailPanel } from "@/modules/services/components/ServiceDetailPanel";
 import { SubServiceGrid } from "@/modules/services/components/SubServiceGrid";
 import { getLocalizedCategory } from "@/modules/services/services";
@@ -53,12 +54,15 @@ export async function generateMetadata({
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category: id } = await params;
   const locale = await getLocale();
-  const category = getLocalizedCategory(id, locale);
-  if (category === undefined) notFound();
+  const found = getLocalizedCategory(id, locale);
+  if (found === undefined) notFound();
+  const published = await getPublishedContent();
+  const category = applyTexts(found, published.texts);
+  const videoSrc = published.videos.get(`service.${id}.video`);
 
   return (
     <div className="page-services service-category-page">
-      <ServiceDetailPanel category={category} locale={locale} />
+      <ServiceDetailPanel category={category} locale={locale} videoSrc={videoSrc} />
       <SubServiceGrid category={category} locale={locale} />
 
       {/* Back-to-services — the app's route model adds the exit the reference's

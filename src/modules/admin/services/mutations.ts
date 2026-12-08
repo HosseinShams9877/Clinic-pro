@@ -7,7 +7,7 @@ import { isPanelRole } from "@/modules/panels/roles";
 import { loanDecide } from "@/modules/accounting/services/mutations";
 import { campaignRecord, saveRecord, shiftGroup } from "./records";
 import { hasPanelPermission, permissionFlags, permissionKey } from "./permissions";
-import { changeCms } from "./cms";
+import { changeCms, deleteCmsVersion } from "./cms";
 import { adminActions } from "../schemas/actions";
 import type { AdminAction, AdminActionFor } from "../types";
 import type { Permission } from "../content/permissions";
@@ -191,5 +191,6 @@ export async function mutateAdmin(actor: PanelActor, action: AdminAction, file?:
       await saveCampaign(action); return;
     case "adminLoan": await access("adminLoans"); return loanDecide(actor, { ...action, action: "loanDecide" });
     case "adminCms": await changeCms(actor, action, file); return;
+    case "adminCmsDelete": await deleteCmsVersion(actor, action); return;
   }
 }

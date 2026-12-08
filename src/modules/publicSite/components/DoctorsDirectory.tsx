@@ -11,7 +11,7 @@ import doctorsSource from "../content/doctors.json";
 import profilesSource from "../content/doctor-profiles.json";
 import type { PublicDoctor, PublicDoctorCategory } from "../types";
 
-const doctors = doctorsSource.doctors as PublicDoctor[];
+const bundledDoctors = doctorsSource.doctors as PublicDoctor[];
 const categories = doctorsSource.categories as Record<string, PublicDoctorCategory>;
 const profileIds = new Set(Object.keys(profilesSource));
 
@@ -79,10 +79,13 @@ export function DoctorsDirectory({
   locale,
   initialCategory = "all",
   initialQuery = "",
+  doctors = bundledDoctors,
 }: {
   locale: Locale;
   initialCategory?: string;
   initialQuery?: string;
+  /** The doctor list with admin-published text applied (defaults to the bundled reference list). */
+  doctors?: PublicDoctor[];
 }) {
   const ui = UI[locale];
   const validInitialCategory = categories[initialCategory] ? initialCategory : "all";

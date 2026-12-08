@@ -21,3 +21,6 @@ prisma/*.db-shm
 prisma/*.db-wal
 prisma/schema.generated.prisma
 prisma/sqlite/schema.generated.prisma
+
+# Admin-uploaded site media (runtime data, see docs: public/uploads/cms/<kind>/<group>/<slot>/{current,history})
+/public/uploads/
